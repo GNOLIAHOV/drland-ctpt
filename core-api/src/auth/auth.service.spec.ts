@@ -1,7 +1,9 @@
 import { BadRequestException, UnauthorizedException } from '@nestjs/common';
+import type { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import bcrypt from 'bcryptjs';
 import { AuthService } from './auth.service.js';
+import { JwtStrategy } from './jwt.strategy.js';
 import type { PrismaService } from '../prisma/prisma.service.js';
 
 describe('AuthService', () => {
@@ -24,7 +26,11 @@ describe('AuthService', () => {
           Promise.resolve({
             id: found?.id ?? admin.id,
             email: found?.email ?? admin.email,
-            fullName: (data.fullName as string | undefined) ?? found?.fullName ?? admin.fullName,
+            fullName:
+              (data.fullName as string | undefined) ??
+              found?.fullName ??
+              admin.fullName,
+            updatedAt: (data.updatedAt as Date | undefined) ?? new Date(),
           }),
         ),
       },
@@ -116,6 +122,69 @@ describe('AuthService', () => {
           newPassword: 'new-strong-password',
         }),
       ).rejects.toBeInstanceOf(UnauthorizedException);
+    });
+
+    it('rotates JWT accessToken with updated iatMs so prior tokens are revoked', async () => {
+      const { service } = makeService(admin);
+      const res = await service.changePassword(admin.id, {
+        currentPassword: 'correct-password',
+        newPassword: 'NewStrongPassword1',
+      });
+      expect(res.tokenType).toBe('Bearer');
+      expect(typeof res.accessToken).toBe('string');
+      const payload = await jwt.verifyAsync(res.accessToken);
+      expect(typeof payload.iatMs).toBe('number');
+      expect(payload.iatMs).toBeGreaterThan(admin.updatedAt.getTime());
+    });
+  });
+
+  describe('logout & JwtStrategy revocation', () => {
+    it('bumps updatedAt on logout to revoke existing sessions', async () => {
+      const { service, prisma } = makeService(admin);
+      const res = await service.logout(admin.id);
+      expect(res.message).toContain('đăng xuất');
+      expect(prisma.admin.update).toHaveBeenCalledTimes(1);
+    });
+
+    it('JwtStrategy rejects a token issued before admin.updatedAt and accepts a fresh token', async () => {
+      const revokedAt = new Date('2026-12-07T12:00:00.000Z');
+      const prisma = {
+        admin: {
+          findUnique: vi.fn().mockResolvedValue({
+            id: admin.id,
+            email: admin.email,
+            fullName: admin.fullName,
+            updatedAt: revokedAt,
+          }),
+        },
+      } as unknown as PrismaService;
+      const config = {
+        getOrThrow: () => 'test-secret',
+      } as unknown as ConfigService;
+
+      const strategy = new JwtStrategy(config, prisma);
+
+      // Token minted 1 second before password change / logout -> rejected
+      await expect(
+        strategy.validate({
+          sub: admin.id,
+          email: admin.email,
+          iatMs: revokedAt.getTime() - 1000,
+        }),
+      ).rejects.toBeInstanceOf(UnauthorizedException);
+
+      // Token minted at or after revokedAt -> accepted
+      await expect(
+        strategy.validate({
+          sub: admin.id,
+          email: admin.email,
+          iatMs: revokedAt.getTime(),
+        }),
+      ).resolves.toEqual({
+        id: admin.id,
+        email: admin.email,
+        fullName: admin.fullName,
+      });
     });
   });
 });

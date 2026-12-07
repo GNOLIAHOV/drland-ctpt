@@ -53,7 +53,9 @@ export class NotificationsService {
       this.config.get<string>('SMTP_USER') ??
       'admin@core-api.local';
 
-    const subject = `[Booking Mới] Phòng ${event.propertyCode} - Khách: ${event.guestName}`;
+    const safeCode = event.propertyCode.replace(/[\r\n]+/g, ' ').trim();
+    const safeGuest = event.guestName.replace(/[\r\n]+/g, ' ').trim();
+    const subject = `[Booking Mới] Phòng ${safeCode} - Khách: ${safeGuest}`;
     const text = [
       'Hệ thống vừa nhận được yêu cầu đặt lịch xem phòng mới:',
       `- ID Phòng: ${event.propertyId} (${event.propertyCode} - ${event.propertyName})`,

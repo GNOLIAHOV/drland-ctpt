@@ -10,7 +10,7 @@ import {
   Query,
   UseGuards,
 } from '@nestjs/common';
-import { Throttle, ThrottlerGuard } from '@nestjs/throttler';
+import { Throttle } from '@nestjs/throttler';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard.js';
 import {
   BookingsService,
@@ -30,7 +30,6 @@ export class BookingsController {
    * Rate-limited to max 5 requests per 60 seconds per IP to prevent spam.
    */
   @Post()
-  @UseGuards(ThrottlerGuard)
   @Throttle({ default: { limit: 5, ttl: 60_000 } })
   create(@Body() dto: CreateBookingDto): Promise<BookingResponse> {
     return this.bookings.create(dto);

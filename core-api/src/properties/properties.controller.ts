@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import fs from 'node:fs/promises';
 import { extname, join } from 'node:path';
 import {
   BadRequestException,
@@ -8,6 +9,7 @@ import {
   Get,
   HttpCode,
   HttpStatus,
+  Logger,
   Param,
   ParseUUIDPipe,
   Patch,
@@ -20,6 +22,7 @@ import {
   UseInterceptors,
 } from '@nestjs/common';
 import { FilesInterceptor } from '@nestjs/platform-express';
+import { Throttle } from '@nestjs/throttler';
 import type { Request } from 'express';
 import { diskStorage } from 'multer';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard.js';
@@ -27,6 +30,7 @@ import { OptionalJwtAuthGuard } from '../auth/optional-jwt-auth.guard.js';
 import { CreatePropertyDto } from './dto/create-property.dto.js';
 import { QueryPropertyDto } from './dto/query-property.dto.js';
 import { UpdatePropertyDto } from './dto/update-property.dto.js';
+import { verifyImageFileMagicBytes } from './image-magic.js';
 import {
   PropertiesService,
   type PaginatedProperties,
@@ -74,6 +78,8 @@ export const imageFileFilter = (
  */
 @Controller('properties')
 export class PropertiesController {
+  private readonly auditLogger = new Logger('SecurityAudit');
+
   constructor(private readonly properties: PropertiesService) {}
 
   // ───── Public (tenant PII stripped unless authenticated Admin JWT) ─────
@@ -104,6 +110,7 @@ export class PropertiesController {
 
   @Post('upload-images')
   @UseGuards(JwtAuthGuard)
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
   @UseInterceptors(
     FilesInterceptor('files', 10, {
       storage: propertyImagesStorage,
@@ -113,12 +120,27 @@ export class PropertiesController {
       },
     }),
   )
-  uploadImages(
+  async uploadImages(
     @UploadedFiles() files: Express.Multer.File[],
     @Req() req: Request,
-  ): { urls: string[] } {
+  ): Promise<{ urls: string[] }> {
     if (!files || files.length === 0) {
       throw new BadRequestException('Vui lòng chọn ít nhất một file ảnh');
+    }
+
+    const checks = await Promise.all(
+      files.map((file) => verifyImageFileMagicBytes(file.path)),
+    );
+    if (checks.some((valid) => !valid)) {
+      await Promise.all(
+        files.map((file) => fs.unlink(file.path).catch(() => undefined)),
+      );
+      this.auditLogger.warn(
+        `Rejected image upload failing magic-byte verification (count=${files.length})`,
+      );
+      throw new BadRequestException(
+        'Nội dung file không phải hình ảnh hợp lệ (JPG, PNG hoặc WEBP)',
+      );
     }
 
     const host = req.get('host') || 'localhost:3001';

@@ -1,5 +1,6 @@
 import logging
 import os
+import re
 import time
 from collections import deque
 from typing import Deque, Dict, List
@@ -73,9 +74,18 @@ _MAX_CHAT_SESSIONS = 500
 _MAX_HISTORY_MESSAGES = 30  # Giữ tối đa 15 lượt trao đổi gần nhất/phiên
 
 _rate_buckets: Dict[str, Deque[float]] = {}
+_session_rate_buckets: Dict[str, Deque[float]] = {}
+_global_rate_bucket: Deque[float] = deque()
 _MAX_RATE_TRACKED_IPS = 2000
 _CHAT_RATE_LIMIT = int(os.getenv("CHAT_RATE_LIMIT_PER_MIN", "20"))
+_CHAT_SESSION_RATE_LIMIT = int(os.getenv("CHAT_SESSION_RATE_LIMIT_PER_MIN", "15"))
+_CHAT_GLOBAL_RATE_LIMIT = int(os.getenv("CHAT_GLOBAL_RATE_LIMIT_PER_MIN", "120"))
 _CHAT_RATE_WINDOW_SEC = 60.0
+_CONTROL_CHARS_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
+
+
+def _sanitize_message(text: str) -> str:
+    return _CONTROL_CHARS_RE.sub("", text).strip()
 
 
 def _extract_client_ip(request: Request) -> str:
@@ -85,22 +95,52 @@ def _extract_client_ip(request: Request) -> str:
     return request.client.host if request.client else "unknown"
 
 
-def _check_rate_limit(client_ip: str, now: float | None = None) -> bool:
-    """Sliding-window rate limiter per client IP. Returns True if allowed."""
-    ts = now if now is not None else time.monotonic()
-    cutoff = ts - _CHAT_RATE_WINDOW_SEC
-    bucket = _rate_buckets.get(client_ip)
+def _consume_bucket(
+    buckets: Dict[str, Deque[float]], key: str, limit: int, now: float
+) -> bool:
+    cutoff = now - _CHAT_RATE_WINDOW_SEC
+    bucket = buckets.get(key)
     if bucket is None:
-        if len(_rate_buckets) >= _MAX_RATE_TRACKED_IPS:
-            oldest_ip = next(iter(_rate_buckets))
-            _rate_buckets.pop(oldest_ip, None)
+        if len(buckets) >= _MAX_RATE_TRACKED_IPS:
+            oldest_key = next(iter(buckets))
+            buckets.pop(oldest_key, None)
         bucket = deque()
-        _rate_buckets[client_ip] = bucket
+        buckets[key] = bucket
     while bucket and bucket[0] <= cutoff:
         bucket.popleft()
-    if len(bucket) >= _CHAT_RATE_LIMIT:
+    if len(bucket) >= limit:
         return False
-    bucket.append(ts)
+    bucket.append(now)
+    return True
+
+
+def _check_rate_limit(
+    client_ip: str, session_id: str | None = None, now: float | None = None
+) -> bool:
+    """
+    Three-tier sliding-window rate limiter protecting LLM quota:
+    1. Global service circuit breaker (blocks distributed botnets draining Gemini API quota).
+    2. Per-IP sliding window.
+    3. Per-session_id sliding window (blocks rotating-IP spam against a single session).
+    """
+    ts = now if now is not None else time.monotonic()
+    cutoff = ts - _CHAT_RATE_WINDOW_SEC
+
+    # Check global circuit breaker without consuming if already saturated
+    while _global_rate_bucket and _global_rate_bucket[0] <= cutoff:
+        _global_rate_bucket.popleft()
+    if len(_global_rate_bucket) >= _CHAT_GLOBAL_RATE_LIMIT:
+        return False
+
+    if not _consume_bucket(_rate_buckets, client_ip, _CHAT_RATE_LIMIT, ts):
+        return False
+
+    if session_id and not _consume_bucket(
+        _session_rate_buckets, session_id, _CHAT_SESSION_RATE_LIMIT, ts
+    ):
+        return False
+
+    _global_rate_bucket.append(ts)
     return True
 
 
@@ -137,22 +177,26 @@ def health_check():
 @app.post("/chat", response_model=ChatResponse)
 def chat_endpoint(body: ChatRequest, request: Request) -> ChatResponse:
     client_ip = _extract_client_ip(request)
-    if not _check_rate_limit(client_ip):
+    if not _check_rate_limit(client_ip, session_id=body.session_id):
         raise HTTPException(
             status_code=429,
             detail="Quá nhiều tin nhắn trong thời gian ngắn. Vui lòng thử lại sau ít phút.",
         )
 
+    clean_message = _sanitize_message(body.message)
+    if not clean_message:
+        raise HTTPException(status_code=422, detail="Nội dung tin nhắn không hợp lệ.")
+
     history = get_session_history(body.session_id)
     try:
         answer = execute_agent_chat(
-            body.message,
+            clean_message,
             list(history),
             session_id=body.session_id,
         )
 
         # Lưu tin nhắn của khách và câu trả lời vào lịch sử (giới hạn kích thước)
-        history.append(HumanMessage(content=body.message))
+        history.append(HumanMessage(content=clean_message))
         history.append(AIMessage(content=answer))
         if len(history) > _MAX_HISTORY_MESSAGES:
             del history[:-_MAX_HISTORY_MESSAGES]

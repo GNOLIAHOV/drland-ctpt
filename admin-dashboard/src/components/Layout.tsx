@@ -16,7 +16,12 @@ import {
   PhoneCall,
 } from 'lucide-react';
 import axios from 'axios';
-import axiosClient, { ADMIN_USER_KEY, TOKEN_STORAGE_KEY } from '../api/axiosClient';
+import axiosClient, {
+  ADMIN_USER_KEY,
+  clearAuthSession,
+  getStoredAdmin,
+  setAuthSession,
+} from '../api/axiosClient';
 
 const CLIENT_PORTAL_URL = import.meta.env.VITE_CLIENT_URL || 'http://localhost:5174/';
 
@@ -59,15 +64,9 @@ function extractError(err: unknown, fallback: string): string {
 export default function Layout() {
   const navigate = useNavigate();
 
-  const [adminProfile, setAdminProfile] = useState<StoredAdmin>(() => {
-    try {
-      const raw = localStorage.getItem(ADMIN_USER_KEY);
-      if (raw) return JSON.parse(raw) as StoredAdmin;
-    } catch {
-      // ignore
-    }
-    return {};
-  });
+  const [adminProfile, setAdminProfile] = useState<StoredAdmin>(
+    () => getStoredAdmin<StoredAdmin>() ?? {},
+  );
 
   const adminDisplayName =
     adminProfile.fullName || adminProfile.email || 'Quản lý DRLAND';
@@ -189,6 +188,10 @@ export default function Layout() {
       setModalError('Mật khẩu mới phải có ít nhất 8 ký tự.');
       return;
     }
+    if (!/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).+$/.test(newPassword)) {
+      setModalError('Mật khẩu mới phải chứa ít nhất 1 chữ hoa, 1 chữ thường và 1 chữ số.');
+      return;
+    }
     if (newPassword !== confirmPassword) {
       setModalError('Mật khẩu xác nhận không khớp với mật khẩu mới.');
       return;
@@ -202,6 +205,7 @@ export default function Layout() {
     try {
       const res = await axiosClient.patch<{
         message: string;
+        accessToken?: string;
         admin: { id: string; email: string; fullName: string };
       }>('/auth/change-password', {
         currentPassword,
@@ -209,8 +213,12 @@ export default function Layout() {
         fullName: fullNameInput.trim() || undefined,
       });
 
+      if (res.data?.accessToken) {
+        setAuthSession(res.data.accessToken, res.data.admin);
+      } else if (res.data?.admin) {
+        sessionStorage.setItem(ADMIN_USER_KEY, JSON.stringify(res.data.admin));
+      }
       if (res.data?.admin) {
-        localStorage.setItem(ADMIN_USER_KEY, JSON.stringify(res.data.admin));
         setAdminProfile(res.data.admin);
         setFullNameInput(res.data.admin.fullName || '');
       }
@@ -225,10 +233,15 @@ export default function Layout() {
     }
   };
 
-  const handleLogout = () => {
-    localStorage.removeItem(TOKEN_STORAGE_KEY);
-    localStorage.removeItem(ADMIN_USER_KEY);
-    navigate('/login', { replace: true });
+  const handleLogout = async () => {
+    try {
+      await axiosClient.post('/auth/logout');
+    } catch {
+      // Best-effort server-side revocation; always clear local session
+    } finally {
+      clearAuthSession();
+      navigate('/login', { replace: true });
+    }
   };
 
   return (

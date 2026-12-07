@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Lock, Mail, AlertCircle } from 'lucide-react';
 import axios from 'axios';
-import axiosClient, { ADMIN_USER_KEY, TOKEN_STORAGE_KEY } from '../api/axiosClient';
+import axiosClient, { setAuthSession } from '../api/axiosClient';
 
 const CLIENT_PORTAL_URL = import.meta.env.VITE_CLIENT_URL || 'http://localhost:5174/';
 
@@ -54,10 +54,7 @@ export default function Login() {
         password,
       });
 
-      localStorage.setItem(TOKEN_STORAGE_KEY, res.data.accessToken);
-      if (res.data.admin) {
-        localStorage.setItem(ADMIN_USER_KEY, JSON.stringify(res.data.admin));
-      }
+      setAuthSession(res.data.accessToken, res.data.admin);
 
       navigate('/', { replace: true });
     } catch (err: unknown) {

@@ -1,5 +1,5 @@
 import { Navigate, Outlet } from 'react-router-dom';
-import { ADMIN_USER_KEY, TOKEN_STORAGE_KEY } from '../api/axiosClient';
+import { clearAuthSession, getStoredToken } from '../api/axiosClient';
 
 function isTokenValid(token: string | null): boolean {
   if (!token) return false;
@@ -19,12 +19,11 @@ function isTokenValid(token: string | null): boolean {
 }
 
 export default function ProtectedRoute() {
-  const token = localStorage.getItem(TOKEN_STORAGE_KEY);
+  const token = getStoredToken();
 
   if (!isTokenValid(token)) {
     if (token) {
-      localStorage.removeItem(TOKEN_STORAGE_KEY);
-      localStorage.removeItem(ADMIN_USER_KEY);
+      clearAuthSession();
     }
     return <Navigate replace to="/login" />;
   }

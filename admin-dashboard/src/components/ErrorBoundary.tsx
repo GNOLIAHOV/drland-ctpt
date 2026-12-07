@@ -1,6 +1,6 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { AlertTriangle, RefreshCw, LogIn } from 'lucide-react';
-import { TOKEN_STORAGE_KEY, ADMIN_USER_KEY } from '../api/axiosClient';
+import { clearAuthSession } from '../api/axiosClient';
 
 interface Props {
   children: ReactNode;
@@ -32,8 +32,7 @@ export default class ErrorBoundary extends Component<Props, State> {
   };
 
   handleRelogin = (): void => {
-    localStorage.removeItem(TOKEN_STORAGE_KEY);
-    localStorage.removeItem(ADMIN_USER_KEY);
+    clearAuthSession();
     window.location.href = '/login';
   };
 
