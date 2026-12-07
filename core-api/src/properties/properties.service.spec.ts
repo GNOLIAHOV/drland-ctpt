@@ -294,5 +294,41 @@ describe('PropertiesService', () => {
       expect(res.vehicleCount).toBe(2);
       expect(res.rentalNotes).toBe('Bàn giao 1 điều hòa Daikin, 2 chìa khóa cổng');
     });
+
+    it('strips tenant PII on public findAll and preserves it for authenticated admin', async () => {
+      const rentedRow = dbProperty({
+        status: 'RENTED',
+        tenantName: 'Nguyễn Văn An',
+        tenantPhone: '0912345678',
+        tenantCitizenId: '079201001234',
+        depositPaid: new Prisma.Decimal('5000000'),
+        leaseStartDate: new Date('2026-11-01T00:00:00.000Z'),
+        leaseEndDate: new Date('2027-11-01T00:00:00.000Z'),
+        tenantCount: 2,
+        vehicleCount: 2,
+        rentalNotes: 'Ghi chú riêng tư',
+      });
+      prisma.property.findMany.mockResolvedValue([rentedRow]);
+      prisma.property.count.mockResolvedValue(1);
+
+      const publicRes = await service.findAll({ page: 1, limit: 20 });
+      const pubItem = publicRes.data[0] as Record<string, unknown>;
+      expect(pubItem.code).toBe('P101');
+      expect(pubItem.tenantName).toBeUndefined();
+      expect(pubItem.tenantPhone).toBeUndefined();
+      expect(pubItem.tenantCitizenId).toBeUndefined();
+      expect(pubItem.leaseStartDate).toBeUndefined();
+      expect(pubItem.leaseEndDate).toBeUndefined();
+      expect(pubItem.depositPaid).toBeUndefined();
+      expect(pubItem.rentalNotes).toBeUndefined();
+
+      const adminRes = await service.findAll(
+        { page: 1, limit: 20 },
+        { includeTenantPii: true },
+      );
+      const adminItem = adminRes.data[0] as Record<string, unknown>;
+      expect(adminItem.tenantName).toBe('Nguyễn Văn An');
+      expect(adminItem.tenantCitizenId).toBe('079201001234');
+    });
   });
 });

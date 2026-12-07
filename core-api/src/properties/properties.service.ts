@@ -59,10 +59,43 @@ export interface PropertyResponse
   house: HouseSummary | null;
 }
 
+export type PublicPropertyResponse = Omit<
+  PropertyResponse,
+  | 'tenantName'
+  | 'tenantPhone'
+  | 'tenantCitizenId'
+  | 'leaseStartDate'
+  | 'leaseEndDate'
+  | 'depositPaid'
+  | 'tenantCount'
+  | 'vehicleCount'
+  | 'rentalNotes'
+>;
+
 export interface PaginatedProperties {
-  data: PropertyResponse[];
+  data: Array<PropertyResponse | PublicPropertyResponse>;
   meta: { page: number; limit: number; total: number; totalPages: number };
 }
+
+/** Strips tenant PII fields for unauthenticated public responses. */
+export const toPublicPropertyResponse = (
+  p: PropertyWithHouse,
+): PublicPropertyResponse => {
+  const full = toPropertyResponse(p);
+  const {
+    tenantName: _tenantName,
+    tenantPhone: _tenantPhone,
+    tenantCitizenId: _tenantCitizenId,
+    leaseStartDate: _leaseStartDate,
+    leaseEndDate: _leaseEndDate,
+    depositPaid: _depositPaid,
+    tenantCount: _tenantCount,
+    vehicleCount: _vehicleCount,
+    rentalNotes: _rentalNotes,
+    ...publicFields
+  } = full;
+  return publicFields;
+};
 
 export const toPropertyResponse = (p: PropertyWithHouse): PropertyResponse => ({
   ...p,
@@ -99,7 +132,10 @@ const isPrismaError = (
 export class PropertiesService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async findAll(query: QueryPropertyDto): Promise<PaginatedProperties> {
+  async findAll(
+    query: QueryPropertyDto,
+    options?: { includeTenantPii?: boolean },
+  ): Promise<PaginatedProperties> {
     const { houseId, status, type, minRent, maxRent, page, limit } = query;
 
     if (minRent !== undefined && maxRent !== undefined && minRent > maxRent) {
@@ -126,13 +162,20 @@ export class PropertiesService {
       this.prisma.property.count({ where }),
     ]);
 
+    const mapper = options?.includeTenantPii
+      ? toPropertyResponse
+      : toPublicPropertyResponse;
+
     return {
-      data: items.map(toPropertyResponse),
+      data: items.map(mapper),
       meta: { page, limit, total, totalPages: Math.ceil(total / limit) },
     };
   }
 
-  async findOne(id: string): Promise<PropertyResponse> {
+  async findOne(
+    id: string,
+    options?: { includeTenantPii?: boolean },
+  ): Promise<PropertyResponse | PublicPropertyResponse> {
     const property = await this.prisma.property.findUnique({
       where: { id },
       include: { house: houseSummarySelect },
@@ -140,7 +183,9 @@ export class PropertiesService {
     if (!property) {
       throw new NotFoundException(`Không tìm thấy phòng với id ${id}`);
     }
-    return toPropertyResponse(property);
+    return options?.includeTenantPii
+      ? toPropertyResponse(property)
+      : toPublicPropertyResponse(property);
   }
 
   async create(dto: CreatePropertyDto): Promise<PropertyResponse> {

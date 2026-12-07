@@ -9,12 +9,14 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { Throttle } from '@nestjs/throttler';
 import { AuthService, type LoginResult } from './auth.service.js';
 import type { AuthenticatedAdmin } from './auth.types.js';
 import { CurrentAdmin } from './current-admin.decorator.js';
 import { ChangePasswordDto } from './dto/change-password.dto.js';
 import { LoginDto } from './dto/login.dto.js';
 import { JwtAuthGuard } from './jwt-auth.guard.js';
+import { LoginThrottlerGuard } from './login-throttler.guard.js';
 
 @Controller('auth')
 export class AuthController {
@@ -24,6 +26,8 @@ export class AuthController {
   ) {}
 
   @Post('login')
+  @UseGuards(LoginThrottlerGuard)
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
   @HttpCode(HttpStatus.OK)
   login(@Body() dto: LoginDto): Promise<LoginResult> {
     return this.auth.login(dto, this.config.get('JWT_EXPIRES_IN', '1d'));

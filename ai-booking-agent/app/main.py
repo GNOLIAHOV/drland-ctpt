@@ -1,8 +1,10 @@
 import logging
 import os
-from typing import Dict, List
+import time
+from collections import deque
+from typing import Deque, Dict, List
 from dotenv import load_dotenv
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from langchain_core.messages import AIMessage, BaseMessage, HumanMessage
 from pydantic import BaseModel, Field
@@ -17,23 +19,89 @@ from app.agent import (
 load_dotenv()
 logger = logging.getLogger("ai_main")
 
+_ENABLE_DOCS = os.getenv("ENABLE_DOCS", "").strip().lower() == "true"
+
 app = FastAPI(
     title="AI Booking Agent API",
-    description="Trợ lý AI Tư vấn & Đặt lịch xem phòng (kết nối qua core-api)",
+    description="Trợ lý Tư vấn & Đặt lịch xem phòng (kết nối qua core-api)",
     version="1.0.0",
+    docs_url="/docs" if _ENABLE_DOCS else None,
+    redoc_url="/redoc" if _ENABLE_DOCS else None,
+    openapi_url="/openapi.json" if _ENABLE_DOCS else None,
 )
+
+_DEFAULT_CORS_ORIGINS = [
+    "http://localhost:5174",
+    "http://127.0.0.1:5174",
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+    "https://client-chat-ui-production.up.railway.app",
+    "https://admin-dashboard-production-df3d6636.up.railway.app",
+]
+
+
+def _get_allowed_origins() -> List[str]:
+    raw = os.getenv("CORS_ORIGINS", "").strip()
+    if not raw:
+        return _DEFAULT_CORS_ORIGINS
+    origins = [o.strip().rstrip("/") for o in raw.split(",") if o.strip()]
+    return [o for o in origins if o != "*"] or _DEFAULT_CORS_ORIGINS
+
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5174", "http://127.0.0.1:5174", "*"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_origins=_get_allowed_origins(),
+    allow_credentials=False,
+    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_headers=["Content-Type"],
 )
 
-# In-memory dictionary lưu trữ lịch sử hội thoại theo session_id
+
+@app.middleware("http")
+async def add_security_headers(request: Request, call_next) -> Response:
+    response = await call_next(request)
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["Referrer-Policy"] = "no-referrer"
+    response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
+    return response
+
+
+# In-memory bounded session history & per-IP rate limiting
 chat_histories: Dict[str, List[BaseMessage]] = {}
 _MAX_CHAT_SESSIONS = 500
+_MAX_HISTORY_MESSAGES = 30  # Giữ tối đa 15 lượt trao đổi gần nhất/phiên
+
+_rate_buckets: Dict[str, Deque[float]] = {}
+_MAX_RATE_TRACKED_IPS = 2000
+_CHAT_RATE_LIMIT = int(os.getenv("CHAT_RATE_LIMIT_PER_MIN", "20"))
+_CHAT_RATE_WINDOW_SEC = 60.0
+
+
+def _extract_client_ip(request: Request) -> str:
+    xff = request.headers.get("x-forwarded-for", "").strip()
+    if xff:
+        return xff.split(",")[0].strip() or "unknown"
+    return request.client.host if request.client else "unknown"
+
+
+def _check_rate_limit(client_ip: str, now: float | None = None) -> bool:
+    """Sliding-window rate limiter per client IP. Returns True if allowed."""
+    ts = now if now is not None else time.monotonic()
+    cutoff = ts - _CHAT_RATE_WINDOW_SEC
+    bucket = _rate_buckets.get(client_ip)
+    if bucket is None:
+        if len(_rate_buckets) >= _MAX_RATE_TRACKED_IPS:
+            oldest_ip = next(iter(_rate_buckets))
+            _rate_buckets.pop(oldest_ip, None)
+        bucket = deque()
+        _rate_buckets[client_ip] = bucket
+    while bucket and bucket[0] <= cutoff:
+        bucket.popleft()
+    if len(bucket) >= _CHAT_RATE_LIMIT:
+        return False
+    bucket.append(ts)
+    return True
 
 
 def get_session_history(session_id: str) -> List[BaseMessage]:
@@ -46,8 +114,12 @@ def get_session_history(session_id: str) -> List[BaseMessage]:
 
 
 class ChatRequest(BaseModel):
-    session_id: str = Field(..., min_length=1, description="ID định danh phiên hội thoại")
-    message: str = Field(..., min_length=1, description="Nội dung tin nhắn của khách hàng")
+    session_id: str = Field(
+        ..., min_length=1, max_length=128, description="ID định danh phiên hội thoại"
+    )
+    message: str = Field(
+        ..., min_length=1, max_length=1000, description="Nội dung tin nhắn của khách hàng"
+    )
 
 
 class ChatResponse(BaseModel):
@@ -59,12 +131,18 @@ def health_check():
     return {
         "status": "ok",
         "service": "ai-booking-agent",
-        "core_api_url": os.getenv("CORE_API_BASE_URL", "http://localhost:3001"),
     }
 
 
 @app.post("/chat", response_model=ChatResponse)
-def chat_endpoint(body: ChatRequest) -> ChatResponse:
+def chat_endpoint(body: ChatRequest, request: Request) -> ChatResponse:
+    client_ip = _extract_client_ip(request)
+    if not _check_rate_limit(client_ip):
+        raise HTTPException(
+            status_code=429,
+            detail="Quá nhiều tin nhắn trong thời gian ngắn. Vui lòng thử lại sau ít phút.",
+        )
+
     history = get_session_history(body.session_id)
     try:
         answer = execute_agent_chat(
@@ -73,9 +151,11 @@ def chat_endpoint(body: ChatRequest) -> ChatResponse:
             session_id=body.session_id,
         )
 
-        # Lưu tin nhắn của khách và câu trả lời vào lịch sử
+        # Lưu tin nhắn của khách và câu trả lời vào lịch sử (giới hạn kích thước)
         history.append(HumanMessage(content=body.message))
         history.append(AIMessage(content=answer))
+        if len(history) > _MAX_HISTORY_MESSAGES:
+            del history[:-_MAX_HISTORY_MESSAGES]
 
         return ChatResponse(response=answer)
     except Exception as exc:

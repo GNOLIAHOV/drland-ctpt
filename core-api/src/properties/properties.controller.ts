@@ -23,6 +23,7 @@ import { FilesInterceptor } from '@nestjs/platform-express';
 import type { Request } from 'express';
 import { diskStorage } from 'multer';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard.js';
+import { OptionalJwtAuthGuard } from '../auth/optional-jwt-auth.guard.js';
 import { CreatePropertyDto } from './dto/create-property.dto.js';
 import { QueryPropertyDto } from './dto/query-property.dto.js';
 import { UpdatePropertyDto } from './dto/update-property.dto.js';
@@ -30,7 +31,10 @@ import {
   PropertiesService,
   type PaginatedProperties,
   type PropertyResponse,
+  type PublicPropertyResponse,
 } from './properties.service.js';
+
+const ALLOWED_IMAGE_EXTS = new Set(['.jpg', '.jpeg', '.png', '.webp']);
 
 export const propertyImagesStorage = diskStorage({
   destination: (req, file, cb) => {
@@ -38,7 +42,8 @@ export const propertyImagesStorage = diskStorage({
     cb(null, dest);
   },
   filename: (req, file, cb) => {
-    const ext = extname(file.originalname).toLowerCase() || '.jpg';
+    const rawExt = extname(file.originalname).toLowerCase();
+    const ext = ALLOWED_IMAGE_EXTS.has(rawExt) ? rawExt : '.jpg';
     const uniqueName = `${randomUUID()}${ext}`;
     cb(null, uniqueName);
   },
@@ -71,18 +76,28 @@ export const imageFileFilter = (
 export class PropertiesController {
   constructor(private readonly properties: PropertiesService) {}
 
-  // ───── Public ─────
+  // ───── Public (tenant PII stripped unless authenticated Admin JWT) ─────
 
   @Get()
-  findAll(@Query() query: QueryPropertyDto): Promise<PaginatedProperties> {
-    return this.properties.findAll(query);
+  @UseGuards(OptionalJwtAuthGuard)
+  findAll(
+    @Query() query: QueryPropertyDto,
+    @Req() req: Request,
+  ): Promise<PaginatedProperties> {
+    return this.properties.findAll(query, {
+      includeTenantPii: Boolean(req.user),
+    });
   }
 
   @Get(':id')
+  @UseGuards(OptionalJwtAuthGuard)
   findOne(
     @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
-  ): Promise<PropertyResponse> {
-    return this.properties.findOne(id);
+    @Req() req: Request,
+  ): Promise<PropertyResponse | PublicPropertyResponse> {
+    return this.properties.findOne(id, {
+      includeTenantPii: Boolean(req.user),
+    });
   }
 
   // ───── Admin only ─────

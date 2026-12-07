@@ -40,20 +40,42 @@ export class BillingController {
 
   @Get('qr-proxy')
   async proxyQr(@Query('url') qrUrl: string, @Res() res: Response): Promise<void> {
-    if (!qrUrl || !qrUrl.startsWith('https://img.vietqr.io/')) {
+    let parsed: URL;
+    try {
+      parsed = new URL(qrUrl);
+    } catch {
+      throw new BadRequestException('Chỉ hỗ trợ tải ảnh từ img.vietqr.io');
+    }
+    if (
+      parsed.protocol !== 'https:' ||
+      parsed.hostname !== 'img.vietqr.io' ||
+      parsed.port !== '' ||
+      parsed.username !== '' ||
+      parsed.password !== ''
+    ) {
       throw new BadRequestException('Chỉ hỗ trợ tải ảnh từ img.vietqr.io');
     }
     try {
-      const response = await fetch(qrUrl);
+      const response = await fetch(parsed.toString(), {
+        redirect: 'error',
+        signal: AbortSignal.timeout(8_000),
+      });
       if (!response.ok) {
         throw new BadRequestException('Không thể lấy ảnh từ VietQR');
       }
-      const contentType = response.headers.get('content-type') || 'image/png';
+      const contentType = response.headers.get('content-type') || '';
+      if (!contentType.toLowerCase().startsWith('image/')) {
+        throw new BadRequestException('Phản hồi từ VietQR không phải hình ảnh hợp lệ');
+      }
       const arrayBuffer = await response.arrayBuffer();
       res.setHeader('Content-Type', contentType);
+      res.setHeader('X-Content-Type-Options', 'nosniff');
       res.setHeader('Cache-Control', 'public, max-age=86400');
       res.send(Buffer.from(arrayBuffer));
-    } catch {
+    } catch (err) {
+      if (err instanceof BadRequestException) {
+        throw err;
+      }
       throw new BadRequestException('Lỗi kết nối đến dịch vụ VietQR');
     }
   }

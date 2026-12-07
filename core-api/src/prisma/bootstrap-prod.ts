@@ -26,7 +26,12 @@ async function main(): Promise<void> {
       const email = (
         process.env.ADMIN_EMAIL?.trim() || 'admin@drland.vn'
       ).toLowerCase();
-      const password = process.env.ADMIN_PASSWORD?.trim() || 'Admin@123';
+      const password = process.env.ADMIN_PASSWORD?.trim();
+      if (!password || password.length < 8) {
+        throw new Error(
+          'Missing or weak ADMIN_PASSWORD env var (must be at least 8 characters) to bootstrap initial admin account.',
+        );
+      }
       const fullName =
         process.env.ADMIN_FULL_NAME?.trim() || 'Quản Lý Hệ Thống';
       const passwordHash = await bcrypt.hash(password, BCRYPT_ROUNDS);
