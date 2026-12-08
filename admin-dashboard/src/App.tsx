@@ -1,12 +1,14 @@
+import { lazy } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import ErrorBoundary from './components/ErrorBoundary';
 import ProtectedRoute from './components/ProtectedRoute';
 import Layout from './components/Layout';
 import Login from './pages/Login';
-import Dashboard from './pages/Dashboard';
-import Properties from './pages/Properties';
-import Bookings from './pages/Bookings';
-import Billings from './pages/Billings';
+
+const Dashboard = lazy(() => import('./pages/Dashboard'));
+const Properties = lazy(() => import('./pages/Properties'));
+const Bookings = lazy(() => import('./pages/Bookings'));
+const Billings = lazy(() => import('./pages/Billings'));
 
 export default function App() {
   return (

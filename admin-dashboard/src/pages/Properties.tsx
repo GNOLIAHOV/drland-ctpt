@@ -672,6 +672,7 @@ export default function Properties() {
 
   // Contract modal state
   const [contractProperty, setContractProperty] = useState<PropertyItem | null>(null);
+  const [downloadingContract, setDownloadingContract] = useState(false);
   const [contractSettings, setContractSettings] = useState<ContractSystemSettings>({});
   const [latestMetersByPropId, setLatestMetersByPropId] = useState<
     Record<string, LatestMeterRecord>
@@ -1764,13 +1765,13 @@ export default function Properties() {
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="bg-stone-50 border-b border-stone-200 text-xs font-bold text-stone-700">
-                <th className="py-4 px-4 whitespace-nowrap">Ảnh &amp; Mã phòng</th>
-                <th className="py-4 px-4 whitespace-nowrap">Tên phòng &amp; Địa chỉ</th>
-                <th className="py-4 px-4 whitespace-nowrap">Loại hình</th>
-                <th className="py-4 px-4 whitespace-nowrap">Diện tích</th>
-                <th className="py-4 px-4 whitespace-nowrap">Giá thuê / Điện nước</th>
-                <th className="py-4 px-4 whitespace-nowrap">Trạng thái</th>
-                <th className="py-4 px-4 text-right whitespace-nowrap">Hành động</th>
+                <th className="py-3.5 px-3 whitespace-nowrap">Ảnh &amp; Mã phòng</th>
+                <th className="py-3.5 px-3 whitespace-nowrap">Tên phòng &amp; Địa chỉ</th>
+                <th className="py-3.5 px-3 whitespace-nowrap">Loại hình</th>
+                <th className="py-3.5 px-3 whitespace-nowrap">Diện tích</th>
+                <th className="py-3.5 px-3 whitespace-nowrap">Giá thuê / Điện nước</th>
+                <th className="py-3.5 px-3 whitespace-nowrap">Trạng thái</th>
+                <th className="py-3.5 px-3 text-right whitespace-nowrap">Hành động</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-stone-100 text-xs sm:text-sm">
@@ -1787,7 +1788,7 @@ export default function Properties() {
                   </td>
                 </tr>
               ) : (
-                filteredProperties.map((item) => {
+                filteredProperties.map((item, idx) => {
                   if (!item || !item.id) return null;
                   const status = item.status || 'AVAILABLE';
                   const badge = STATUS_BADGE[status] ?? {
@@ -1802,30 +1803,32 @@ export default function Properties() {
                       className="hover:bg-stone-50/80 transition-colors"
                     >
                       {/* Ảnh & Mã */}
-                      <td className="py-4 px-4 whitespace-nowrap">
-                        <div className="flex items-center gap-3">
+                      <td className="py-3.5 px-3 whitespace-nowrap">
+                        <div className="flex items-center gap-2.5">
                           {firstImg ? (
                             <img
                               src={firstImg}
                               alt={item.code}
-                              className="w-14 h-12 rounded-xl object-cover border border-stone-200 shrink-0"
+                              loading={idx === 0 ? 'eager' : 'lazy'}
+                              decoding="async"
+                              className="w-12 h-11 rounded-xl object-cover border border-stone-200 shrink-0"
                             />
                           ) : (
-                            <div className="w-14 h-12 rounded-xl bg-stone-100 border border-stone-200 flex items-center justify-center text-stone-400 shrink-0">
+                            <div className="w-12 h-11 rounded-xl bg-stone-100 border border-stone-200 flex items-center justify-center text-stone-400 shrink-0">
                               <HomeIcon className="w-5 h-5 text-emerald-700" />
                             </div>
                           )}
                           <div>
-                            <div className="font-extrabold text-base text-emerald-800">{item.code || 'N/A'}</div>
+                            <div className="font-extrabold text-sm sm:text-base text-emerald-800">{item.code || 'N/A'}</div>
                             <div className="text-[11px] text-stone-400">
-                              {item.images?.length ? `${item.images.length} ảnh thực tế` : 'Chưa có ảnh'}
+                              {item.images?.length ? `${item.images.length} ảnh` : 'Chưa có ảnh'}
                             </div>
                           </div>
                         </div>
                       </td>
 
                       {/* Tên & Địa chỉ */}
-                      <td className="py-4 px-4">
+                      <td className="py-3.5 px-3 max-w-[260px]">
                         <div className="font-bold text-stone-900">
                           {item.name || 'Không có tên'}
                         </div>
@@ -1925,14 +1928,14 @@ export default function Properties() {
                       </td>
 
                       {/* Loại hình */}
-                      <td className="py-4 px-4 text-stone-700 whitespace-nowrap">
+                      <td className="py-3.5 px-3 text-stone-700 whitespace-nowrap">
                         {item.type === 'COMMERCIAL_SPACE' ? (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-amber-50 text-amber-900 border border-amber-200 text-xs font-semibold">
+                          <span className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-amber-50 text-amber-900 border border-amber-200 text-xs font-semibold">
                             <Store className="w-3.5 h-3.5 text-amber-700" />
                             <span>{TYPE_LABEL[item.type]}</span>
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-stone-100 text-stone-700 border border-stone-200 text-xs font-semibold">
+                          <span className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-stone-100 text-stone-700 border border-stone-200 text-xs font-semibold">
                             <HomeIcon className="w-3.5 h-3.5 text-stone-500" />
                             <span>{TYPE_LABEL[item.type] || item.type}</span>
                           </span>
@@ -1940,13 +1943,13 @@ export default function Properties() {
                       </td>
 
                       {/* Diện tích */}
-                      <td className="py-4 px-4 font-bold text-stone-900 whitespace-nowrap">
+                      <td className="py-3.5 px-3 font-bold text-stone-900 whitespace-nowrap">
                         {item.area ?? 0} m²
                       </td>
 
                       {/* Giá thuê */}
-                      <td className="py-4 px-4 whitespace-nowrap">
-                        <div className="font-extrabold text-stone-900 text-base">
+                      <td className="py-3.5 px-3 whitespace-nowrap">
+                        <div className="font-extrabold text-stone-900 text-sm sm:text-base">
                           {formatVND(item.monthlyRent)}
                           <span className="text-xs font-normal text-stone-400"> / thg</span>
                         </div>
@@ -1956,9 +1959,9 @@ export default function Properties() {
                       </td>
 
                       {/* Trạng thái phòng (chỉ sửa trong mục Chỉnh sửa) */}
-                      <td className="py-4 px-4 whitespace-nowrap">
+                      <td className="py-3.5 px-3 whitespace-nowrap">
                         <span
-                          className={`inline-flex items-center text-xs font-bold rounded-lg px-2.5 py-1 border shadow-2xs ${badge.className}`}
+                          className={`inline-flex items-center text-xs font-bold rounded-lg px-2 py-1 border shadow-2xs ${badge.className}`}
                         >
                           {badge.label}
                         </span>
@@ -1971,14 +1974,14 @@ export default function Properties() {
                       </td>
 
                       {/* Nút hành động */}
-                      <td className="py-4 px-4 text-right whitespace-nowrap">
-                        <div className="inline-flex items-center justify-end gap-1.5">
+                      <td className="py-3.5 px-3 text-right whitespace-nowrap">
+                        <div className="inline-flex items-center justify-end gap-1">
                           {item.status !== 'AVAILABLE' && Boolean(item.tenantName?.trim()) && (
                             <button
                               type="button"
                               onClick={() => setContractProperty(item)}
                               title="Xem & in hợp đồng thuê"
-                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-xs font-semibold transition-colors cursor-pointer"
+                              className="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-xs font-semibold transition-colors cursor-pointer"
                             >
                               <FileText className="w-3.5 h-3.5 shrink-0" />
                               <span>Hợp đồng</span>
@@ -1988,7 +1991,7 @@ export default function Properties() {
                             type="button"
                             onClick={() => openEditModal(item)}
                             title="Chỉnh sửa thông tin phòng"
-                            className="p-2 rounded-xl text-stone-600 hover:text-emerald-800 hover:bg-emerald-50 border border-stone-200 transition-colors cursor-pointer"
+                            className="p-1.5 rounded-lg text-stone-600 hover:text-emerald-800 hover:bg-emerald-50 border border-stone-200 transition-colors cursor-pointer"
                           >
                             <Pencil className="w-4 h-4" />
                           </button>
@@ -2001,7 +2004,7 @@ export default function Properties() {
                                 ? 'Xóa phòng trống'
                                 : `Không thể xóa: Phòng đang ở trạng thái "${STATUS_BADGE[item.status]?.label || item.status}"`
                             }
-                            className={`p-2 rounded-xl border border-stone-200 transition-colors ${
+                            className={`p-1.5 rounded-lg border border-stone-200 transition-colors ${
                               item.status === 'AVAILABLE'
                                 ? 'text-stone-400 hover:text-rose-600 hover:bg-rose-50 cursor-pointer'
                                 : 'text-stone-300 bg-stone-50/60 cursor-not-allowed opacity-40'
@@ -3752,10 +3755,11 @@ export default function Properties() {
                           Số CCCD / CMND: <strong>{contractProperty.tenantCitizenId || 'Chưa cập nhật'}</strong>
                         </div>
                         <div>
-                          Ngày cấp: ..../..../20...., Nơi cấp: ....................
+                          Ngày cấp: <span className="inline-block w-20 border-b border-dotted border-stone-400" />, Nơi cấp:{' '}
+                          <span className="inline-block w-28 border-b border-dotted border-stone-400" />
                         </div>
                         <div className="sm:col-span-2">
-                          Địa chỉ thường trú: ........................................................
+                          Địa chỉ thường trú: <span className="inline-block w-64 max-w-full border-b border-dotted border-stone-400" />
                         </div>
                         <div className="sm:col-span-2">
                           Số người &amp; xe: {contractProperty.tenantCount ?? 1} người ở,{' '}
@@ -3947,11 +3951,27 @@ export default function Properties() {
                     <button
                       type="button"
                       id="btn-download-contract-doc"
-                      onClick={() => void downloadRentalContractDoc(enrichedContract, contractSettings)}
-                      className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-stone-200 bg-white hover:bg-stone-100 text-stone-800 text-xs sm:text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap"
+                      disabled={downloadingContract}
+                      onClick={async () => {
+                        setDownloadingContract(true);
+                        try {
+                          await downloadRentalContractDoc(enrichedContract, contractSettings);
+                        } catch (err: unknown) {
+                          setBannerError(
+                            extractErrorMessage(err, 'Không thể tạo file Word hợp đồng. Vui lòng thử lại.'),
+                          );
+                        } finally {
+                          setDownloadingContract(false);
+                        }
+                      }}
+                      className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-stone-200 bg-white hover:bg-stone-100 disabled:opacity-60 disabled:cursor-wait text-stone-800 text-xs sm:text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap"
                     >
-                      <Download className="w-4 h-4 text-emerald-700 shrink-0" />
-                      <span>Tải file Word (.docx)</span>
+                      {downloadingContract ? (
+                        <Loader2 className="w-4 h-4 text-emerald-700 shrink-0 animate-spin" />
+                      ) : (
+                        <Download className="w-4 h-4 text-emerald-700 shrink-0" />
+                      )}
+                      <span>{downloadingContract ? 'Đang tạo file…' : 'Tải file Word (.docx)'}</span>
                     </button>
                     <button
                       type="button"

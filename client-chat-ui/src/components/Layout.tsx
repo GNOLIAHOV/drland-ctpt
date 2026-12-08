@@ -74,7 +74,7 @@ export default function Layout() {
                 <span className="font-bold text-lg text-stone-900 tracking-tight">
                   {settings.brandName}
                 </span>
-                <span className="text-[10px] font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full whitespace-nowrap">
+                <span className="hidden sm:inline-flex text-[10px] font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full whitespace-nowrap">
                   Chính chủ 100%
                 </span>
               </div>

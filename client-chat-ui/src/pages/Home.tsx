@@ -227,6 +227,7 @@ export default function Home() {
           <img
             src="https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?auto=format&fit=crop&w=1600&q=85"
             alt="Dịch vụ cho thuê phòng trọ và mặt bằng DRLAND"
+            fetchPriority="high"
             className="absolute inset-0 w-full h-full object-cover"
           />
           {/* Lớp phủ chuyển tiếp mượt mà, giữ trọn ánh sáng tự nhiên */}
@@ -562,6 +563,7 @@ export default function Home() {
                       alt={property.name}
                       className="w-full h-full object-cover"
                       loading="lazy"
+                      decoding="async"
                     />
 
                     {/* Lớp bóng nhẹ để huy hiệu nổi bật */}
@@ -712,6 +714,7 @@ export default function Home() {
                       alt={property.name}
                       className="w-full h-full object-cover"
                       loading="lazy"
+                      decoding="async"
                     />
 
                     <div className="absolute inset-0 bg-gradient-to-t from-stone-950/70 via-transparent to-stone-950/20" />
@@ -1011,6 +1014,9 @@ export default function Home() {
           onClick={closePropertyDetails}
         >
           <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Chi tiết ${selectedProperty.code} - ${selectedProperty.name}`}
             className="relative bg-white rounded-xl max-w-4xl w-full max-h-[92vh] flex flex-col overflow-hidden shadow-lg border border-stone-200 motion-safe:animate-in motion-safe:fade-in motion-reduce:animate-none duration-150"
             onClick={(e) => e.stopPropagation()}
           >
