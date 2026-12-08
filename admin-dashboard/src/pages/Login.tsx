@@ -23,7 +23,7 @@ export default function Login() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
-  const [brandName, setBrandName] = useState('DRLAND');
+  const [brandName, setBrandName] = useState('Logen Development');
   const [hotline, setHotline] = useState('0943.257.089');
 
   useEffect(() => {
@@ -42,6 +42,11 @@ export default function Login() {
       active = false;
     };
   }, []);
+
+  useEffect(() => {
+    const brand = brandName.trim() || 'Logen Development';
+    document.title = `Đăng nhập — ${brand}`;
+  }, [brandName]);
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();

@@ -65,8 +65,41 @@ const DEFAULT_PAYMENT_CONFIG: PaymentConfig = {
   accountName: 'VO HAI LONG',
 };
 
-const getVietQrUrl = (item: BillingItem, config: PaymentConfig): string => {
-  const memo = `DRLAND ${item.property?.code || ''} T${item.periodMonth}`.trim();
+const DEFAULT_BRAND_NAME = 'Logen Development';
+
+const normalizeTransferPrefix = (brandName: string): string => {
+  const cleaned = brandName
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/gi, 'd')
+    .replace(/[^a-zA-Z0-9\s]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toUpperCase();
+  return (cleaned || 'DRLAND').slice(0, 24).trim();
+};
+
+const buildTransferMemo = (item: BillingItem, brandName: string): string => {
+  const prefix = normalizeTransferPrefix(brandName);
+  return `${prefix} ${item.property?.code || ''} T${item.periodMonth}`.trim();
+};
+
+const buildFileBrandSlug = (brandName: string): string => {
+  const slug = brandName
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/gi, 'd')
+    .replace(/[^a-zA-Z0-9]+/g, '_')
+    .replace(/^_+|_+$/g, '');
+  return slug || 'DRLAND';
+};
+
+const getVietQrUrl = (
+  item: BillingItem,
+  config: PaymentConfig,
+  brandName = DEFAULT_BRAND_NAME,
+): string => {
+  const memo = buildTransferMemo(item, brandName);
   const encMemo = encodeURIComponent(memo);
   const encName = encodeURIComponent(config.accountName.trim());
   return `https://img.vietqr.io/image/${config.bankSlug}-${config.accountNumber}-compact2.png?amount=${item.totalAmount}&addInfo=${encMemo}&accountName=${encName}`;
@@ -321,6 +354,7 @@ export default function Billings() {
   const [copyingQrId, setCopyingQrId] = useState<string | null>(null);
   const [copiedQrId, setCopiedQrId] = useState<string | null>(null);
 
+  const [brandName, setBrandName] = useState<string>(DEFAULT_BRAND_NAME);
   const [paymentConfig, setPaymentConfig] = useState<PaymentConfig>(() => {
     try {
       const saved = localStorage.getItem('drland_payment_config');
@@ -540,11 +574,16 @@ export default function Billings() {
           params: { limit: 100 },
         }),
         axiosClient.get<HouseItem[]>('/houses'),
-        axiosClient.get<Partial<PaymentConfig>>('/settings').catch(() => null),
+        axiosClient
+          .get<Partial<PaymentConfig> & { brandName?: string }>('/settings')
+          .catch(() => null),
       ]);
       setBillings(billRes.data.data || []);
       setProperties(propRes.data.data || []);
       setHouses(Array.isArray(houseRes.data) ? houseRes.data : []);
+      if (settingsRes?.data?.brandName?.trim()) {
+        setBrandName(settingsRes.data.brandName.trim());
+      }
       if (settingsRes?.data?.accountNumber && settingsRes.data.bankSlug) {
         const synced: PaymentConfig = {
           bankCode: settingsRes.data.bankCode || DEFAULT_PAYMENT_CONFIG.bankCode,
@@ -566,6 +605,14 @@ export default function Billings() {
 
   useEffect(() => {
     void fetchData();
+    const onSettingsUpdated = (e: Event) => {
+      const detail = (e as CustomEvent<{ brandName?: string }>).detail;
+      if (detail?.brandName?.trim()) {
+        setBrandName(detail.brandName.trim());
+      }
+    };
+    window.addEventListener('drland:settings-updated', onSettingsUpdated);
+    return () => window.removeEventListener('drland:settings-updated', onSettingsUpdated);
   }, []);
 
   // Lắng nghe phím Escape để đóng nhanh mọi Modal
@@ -714,7 +761,7 @@ export default function Billings() {
 
   // Tạo Phiếu Hóa Đơn Trọn Gói Kèm Mã VietQR Dạng Ảnh (Chuẩn hóa phiếu thu thực tế, không dùng icon/emoji AI)
   const generateInvoiceCardBlob = async (bill: BillingItem): Promise<Blob> => {
-    const qrUrl = getVietQrUrl(bill, paymentConfig);
+    const qrUrl = getVietQrUrl(bill, paymentConfig, brandName);
     const res = await axiosClient.get(
       `/billings/qr-proxy?url=${encodeURIComponent(qrUrl)}`,
       { responseType: 'blob' },
@@ -766,9 +813,10 @@ export default function Billings() {
           ctx.fill();
 
           // Tiêu đề & thông tin thương hiệu
+          const upperBrand = (brandName.trim() || DEFAULT_BRAND_NAME).toUpperCase();
           const houseTitle = bill.property?.house?.name
-            ? `HỆ THỐNG DRLAND - ${bill.property.house.name.toUpperCase()}`
-            : 'HỆ THỐNG PHÒNG TRỌ & MẶT BẰNG DRLAND';
+            ? `${upperBrand} - ${bill.property.house.name.toUpperCase()}`
+            : `HỆ THỐNG PHÒNG TRỌ & MẶT BẰNG ${upperBrand}`;
           const houseAddr =
             bill.property?.house?.address ||
             bill.property?.address ||
@@ -939,7 +987,7 @@ export default function Billings() {
           ctx.lineWidth = 1;
           ctx.stroke();
 
-          const memo = `DRLAND ${bill.property?.code || ''} T${bill.periodMonth}`.trim();
+          const memo = buildTransferMemo(bill, brandName);
           ctx.fillStyle = '#0f172a';
           ctx.font = 'bold 12px "Be Vietnam Pro", system-ui, -apple-system, sans-serif';
           ctx.fillText(
@@ -1025,15 +1073,17 @@ export default function Billings() {
       const blobUrl = URL.createObjectURL(cardBlob);
       const link = document.createElement('a');
       link.href = blobUrl;
-      link.download = `PhieuHoaDon_DRLAND_${bill.property?.code || 'PHONG'}_T${bill.periodMonth}.png`;
+      const brandSlug = buildFileBrandSlug(brandName);
+      const fileName = `PhieuHoaDon_${brandSlug}_${bill.property?.code || 'PHONG'}_T${bill.periodMonth}.png`;
+      link.download = fileName;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
       URL.revokeObjectURL(blobUrl);
-      setBannerSuccess(`Đã tải phiếu hóa đơn PhieuHoaDon_DRLAND_${bill.property?.code}_T${bill.periodMonth}.png về máy!`);
+      setBannerSuccess(`Đã tải phiếu hóa đơn ${fileName} về máy!`);
       setTimeout(() => setBannerSuccess(null), 3000);
     } catch {
-      const url = getVietQrUrl(bill, paymentConfig);
+      const url = getVietQrUrl(bill, paymentConfig, brandName);
       window.open(url, '_blank');
     }
   };
@@ -1049,7 +1099,7 @@ export default function Billings() {
 
     const lines = [
       tenantGreeting,
-      `DRLAND gửi bạn thông báo tiền ${unitKind} ${item.property?.code}${houseSuffix} kỳ tháng ${periodLabel}:`,
+      `${brandName} gửi bạn thông báo tiền ${unitKind} ${item.property?.code}${houseSuffix} kỳ tháng ${periodLabel}:`,
       '',
       `- Tiền ${unitKind}: ${formatVND(item.rentAmount)}`,
       `- Tiền điện: ${item.electricity.oldIndex} → ${item.electricity.newIndex} (${item.electricity.usage} kWh x ${formatVND(item.electricity.rate)}) = ${formatVND(item.electricity.amount)}`,
@@ -1081,11 +1131,11 @@ export default function Billings() {
       : 'Chào bạn,';
     const unitKind = item.property?.type === 'COMMERCIAL_SPACE' ? 'mặt bằng' : 'phòng';
     const houseSuffix = item.property?.house?.name ? ` (${item.property.house.name})` : '';
-    const memo = `DRLAND ${item.property?.code || ''} T${item.periodMonth}`.trim();
+    const memo = buildTransferMemo(item, brandName);
 
     const lines = [
       tenantGreeting,
-      `DRLAND gửi bạn thông báo tiền ${unitKind} ${item.property?.code}${houseSuffix} kỳ tháng ${periodLabel}:`,
+      `${brandName} gửi bạn thông báo tiền ${unitKind} ${item.property?.code}${houseSuffix} kỳ tháng ${periodLabel}:`,
       '',
       `- Tiền ${unitKind}: ${formatVND(item.rentAmount)}`,
       `- Tiền điện: ${item.electricity.oldIndex} → ${item.electricity.newIndex} (${item.electricity.usage} kWh x ${formatVND(item.electricity.rate)}) = ${formatVND(item.electricity.amount)}`,
@@ -2574,7 +2624,7 @@ export default function Billings() {
                   {/* Chế độ Chuyển khoản: Mã VietQR */}
                   <div className="flex flex-col items-center justify-center bg-stone-50 p-3 rounded-2xl border border-stone-200">
                     <img
-                      src={getVietQrUrl(selectedQrBill, paymentConfig)}
+                      src={getVietQrUrl(selectedQrBill, paymentConfig, brandName)}
                       alt={`VietQR ${selectedQrBill.property?.code}`}
                       className="w-48 h-48 sm:w-52 sm:h-52 object-contain rounded-xl bg-white p-2 shadow-xs border border-stone-200"
                     />
@@ -2629,13 +2679,13 @@ export default function Billings() {
                       <span className="text-stone-500">Nội dung chuyển:</span>
                       <div className="flex items-center gap-1.5">
                         <span className="font-semibold text-stone-900">
-                          DRLAND {selectedQrBill.property?.code} T{selectedQrBill.periodMonth}
+                          {buildTransferMemo(selectedQrBill, brandName)}
                         </span>
                         <button
                           type="button"
                           onClick={() =>
                             handleCopyField(
-                              `DRLAND ${selectedQrBill.property?.code} T${selectedQrBill.periodMonth}`,
+                              buildTransferMemo(selectedQrBill, brandName),
                               'nd',
                             )
                           }

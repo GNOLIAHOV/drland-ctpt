@@ -2042,7 +2042,7 @@ export default function Properties() {
                     : 'Thêm Phòng / Mặt Bằng Mới'}
                 </h3>
                 <p className="text-xs text-stone-500 mt-0.5">
-                  {houses.find((h) => h.id === form.houseId)?.name || 'Hệ thống quản lý nhà trọ DRLAND'}
+                  {houses.find((h) => h.id === form.houseId)?.name || `Hệ thống quản lý nhà trọ ${contractSettings.brandName?.trim() || 'Logen Development'}`}
                 </p>
               </div>
               <button

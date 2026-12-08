@@ -13,6 +13,7 @@ import uvicorn
 
 from app.agent import (
     execute_agent_chat,
+    get_live_brand_name,
     get_live_contact_hotline,
     get_live_houses_summary,
 )
@@ -204,10 +205,11 @@ def chat_endpoint(body: ChatRequest, request: Request) -> ChatResponse:
         return ChatResponse(response=answer)
     except Exception as exc:
         logger.error("Lỗi ngoại lệ trong chat_endpoint: %s", exc)
+        brand_name = get_live_brand_name()
         houses_summary = get_live_houses_summary()
         hotline = get_live_contact_hotline()
         fallback_msg = (
-            f"Dạ em là quản lý hệ thống DRLAND ({houses_summary}). "
+            f"Dạ em là quản lý hệ thống {brand_name} ({houses_summary}). "
             "Kênh tư vấn tự động đang nhận nhiều yêu cầu cùng lúc. "
             "Anh/Chị có thể tham khảo bảng giá các phòng trống trên trang web "
             f"hoặc liên hệ trực tiếp Hotline / Zalo: {hotline} để được hỗ trợ đón tiếp xem phòng ngay nhé ạ!"

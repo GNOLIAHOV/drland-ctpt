@@ -39,7 +39,7 @@ interface LayoutSettingsState {
 }
 
 const DEFAULT_LAYOUT_SETTINGS: LayoutSettingsState = {
-  brandName: 'DRLAND',
+  brandName: 'Logen Development',
   hotline: '0943.257.089',
   zaloPhone: '0943257089',
   viewingHours: '08:00 - 20:30 (Mỗi ngày)',
@@ -69,7 +69,7 @@ export default function Layout() {
   );
 
   const adminDisplayName =
-    adminProfile.fullName || adminProfile.email || 'Quản lý DRLAND';
+    adminProfile.fullName || adminProfile.email || `Quản lý ${DEFAULT_LAYOUT_SETTINGS.brandName}`;
 
   const [systemSettings, setSystemSettings] = useState<LayoutSettingsState>(
     DEFAULT_LAYOUT_SETTINGS,
@@ -114,6 +114,11 @@ export default function Layout() {
       active = false;
     };
   }, []);
+
+  useEffect(() => {
+    const brand = systemSettings.brandName.trim() || 'Logen Development';
+    document.title = `${brand} — Hệ Thống Quản Lý Cơ Sở Lưu Trú & Cho Thuê`;
+  }, [systemSettings.brandName]);
 
   useEffect(() => {
     if (!isAccountModalOpen) return;

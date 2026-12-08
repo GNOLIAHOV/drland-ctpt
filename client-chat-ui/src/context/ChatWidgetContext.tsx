@@ -65,6 +65,11 @@ export function ChatWidgetProvider({ children }: { children: ReactNode }) {
     };
   }, [refreshHouses]);
 
+  useEffect(() => {
+    const brand = settings.brandName?.trim() || 'Logen Development';
+    document.title = `${brand} — Dịch Vụ Cho Thuê Phòng Trọ & Mặt Bằng Chính Chủ TP.HCM`;
+  }, [settings.brandName]);
+
   const openChat = () => setIsOpen(true);
   const closeChat = () => setIsOpen(false);
   const toggleChat = () => setIsOpen((prev) => !prev);

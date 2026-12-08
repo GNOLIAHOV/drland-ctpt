@@ -83,7 +83,7 @@ export interface PublicSettings {
 }
 
 export const DEFAULT_PUBLIC_SETTINGS: PublicSettings = {
-  brandName: 'DRLAND',
+  brandName: 'Logen Development',
   hotline: '0943.257.089',
   hotlineDigits: '0943257089',
   zaloPhone: '0943257089',
