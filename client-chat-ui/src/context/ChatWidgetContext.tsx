@@ -21,7 +21,7 @@ interface ChatWidgetContextValue {
   openChat: () => void;
   closeChat: () => void;
   toggleChat: () => void;
-  askAboutProperty: (propertyName: string) => void;
+  askAboutProperty: (propertyName: string, propertyCode?: string, isCommercial?: boolean) => void;
   houses: HouseItem[];
   settings: PublicSettings;
   refreshHouses: () => Promise<void>;
@@ -74,9 +74,17 @@ export function ChatWidgetProvider({ children }: { children: ReactNode }) {
   const closeChat = () => setIsOpen(false);
   const toggleChat = () => setIsOpen((prev) => !prev);
 
-  const askAboutProperty = (propertyName: string) => {
+  const askAboutProperty = (
+    propertyName: string,
+    propertyCode?: string,
+    isCommercial?: boolean,
+  ) => {
     setIsOpen(true);
-    setInputText(`Chào bạn, tư vấn cho tôi về phòng ${propertyName} nhé!`);
+    const cleanCode = propertyCode?.trim();
+    const label = cleanCode
+      ? `${isCommercial ? 'mặt bằng' : 'phòng'} ${cleanCode}`
+      : propertyName.trim();
+    setInputText(`Mình muốn hỏi thêm và hẹn xem ${label} nhé.`);
   };
 
   return (

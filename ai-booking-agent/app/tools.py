@@ -137,6 +137,16 @@ def _resolve_property_id(raw_property_id: str) -> str:
     return clean
 
 
+def get_landlord_brand() -> str:
+    res = client.get_public_settings()
+    data = res.get("data", {}) if res.get("success") else {}
+    if isinstance(data, dict):
+        brand = str(data.get("brandName") or "").strip()
+        if brand:
+            return brand
+    return "Logen Development"
+
+
 def get_landlord_phones() -> Set[str]:
     phones: Set[str] = set()
     res = client.get_public_settings()
@@ -253,7 +263,7 @@ class BookAppointmentInput(BaseModel):
         min_length=8,
         description=(
             "Số điện thoại thật do chính khách hàng cung cấp (8-20 chữ số). "
-            "TUYỆT ĐỐI KHÔNG dùng số Hotline/Zalo của chủ nhà DRLAND."
+            "TUYỆT ĐỐI KHÔNG dùng số Hotline/Zalo của chủ nhà."
         ),
     )
     appointment_time: str = Field(
@@ -340,25 +350,26 @@ def book_appointment_tool(
     guest_email: Optional[str] = None,
     message: Optional[str] = None,
 ) -> str:
-    """Sử dụng công cụ này ĐỂ CHỐT LỊCH HẸN xem phòng. CHỈ GỌI KHI khách hàng đã tự cung cấp đủ 4 thông tin THẬT: propertyId, Tên thật của khách (KHÔNG dùng 'Anh/Chị'), Số điện thoại của khách (KHÔNG dùng hotline DRLAND) và Thời gian hẹn (ISO 8601 giờ Việt Nam, ví dụ '2026-11-21T14:00:00+07:00'). KHÔNG gọi lại nếu lịch hẹn đã chốt trước đó trong cùng phiên chat và khách chỉ nhắn xác nhận ngắn ('Ok', 'Cảm ơn')."""
+    """Sử dụng công cụ này ĐỂ CHỐT LỊCH HẸN xem phòng. CHỈ GỌI KHI khách hàng đã tự cung cấp đủ 4 thông tin có thật: propertyId, tên riêng của khách (KHÔNG dùng 'Anh/Chị'), số điện thoại của khách (KHÔNG dùng hotline chủ nhà) và thời gian hẹn (ISO 8601 giờ Việt Nam, ví dụ '2026-11-21T14:00:00+07:00'). KHÔNG gọi lại nếu lịch hẹn đã chốt trước đó trong cùng phiên chat và khách chỉ nhắn xác nhận ngắn ('Ok', 'Cảm ơn')."""
     if is_placeholder_guest_name(guest_name):
         return (
             "Đặt lịch KHÔNG thành công (CHƯA LƯU VÀO HỆ THỐNG): "
-            "Thiếu TÊN THẬT của khách hàng (không được dùng chữ thay thế như 'Anh/Chị', 'Khách hàng'). "
-            "Hãy hỏi xin lại Tên và Số điện thoại của khách rồi mới gọi lại tool; tuyệt đối KHÔNG nói là đã lưu hay đã chốt lịch."
+            "Thiếu tên riêng của khách hàng (không được dùng chữ thay thế như 'Anh/Chị', 'Khách hàng'). "
+            "Hãy hỏi xin lại tên và số điện thoại của khách rồi mới gọi lại tool; tuyệt đối KHÔNG nói là đã lưu hay đã chốt lịch."
         )
 
     norm_phone = normalize_phone(phone_number)
     if len(norm_phone) < 8 or len(set(norm_phone)) <= 1:
         return (
             "Đặt lịch KHÔNG thành công (CHƯA LƯU VÀO HỆ THỐNG): "
-            "Số điện thoại của khách hàng không hợp lệ. Hãy hỏi xin lại số điện thoại thật của khách rồi mới gọi lại tool."
+            "Số điện thoại của khách hàng không hợp lệ. Hãy hỏi xin lại số điện thoại của khách rồi mới gọi lại tool."
         )
 
     if norm_phone in get_landlord_phones():
+        brand_label = get_landlord_brand()
         return (
             "Đặt lịch KHÔNG thành công (CHƯA LƯU VÀO HỆ THỐNG): "
-            f"Số {phone_number} là Hotline/Zalo của chủ nhà DRLAND, KHÔNG phải số điện thoại của khách hàng. "
+            f"Số {phone_number} là Hotline/Zalo của chủ nhà {brand_label}, KHÔNG phải số điện thoại của khách hàng. "
             "Hãy lịch sự hỏi xin số điện thoại riêng của khách trước khi đặt lịch; tuyệt đối KHÔNG nói là đã lưu hay đã chốt lịch."
         )
 

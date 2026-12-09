@@ -660,7 +660,13 @@ export default function Home() {
 
                         <button
                           type="button"
-                          onClick={() => askAboutProperty(property.name)}
+                          onClick={() =>
+                            askAboutProperty(
+                              property.name,
+                              property.code,
+                              property.type === 'COMMERCIAL_SPACE',
+                            )
+                          }
                           className="py-2.5 px-2 rounded-xl text-xs font-semibold bg-emerald-700 hover:bg-emerald-800 active:bg-emerald-900 active:scale-[0.97] text-white transition-colors cursor-pointer text-center flex items-center justify-center gap-1 shadow-xs whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
                         >
                           <CalendarCheck className="w-3.5 h-3.5 shrink-0" />
@@ -814,11 +820,19 @@ export default function Home() {
 
                         <button
                           type="button"
-                          onClick={() => askAboutProperty(property.name)}
+                          onClick={() =>
+                            askAboutProperty(
+                              property.name,
+                              property.code,
+                              property.type === 'COMMERCIAL_SPACE',
+                            )
+                          }
                           className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-white bg-emerald-700 hover:bg-emerald-800 active:bg-emerald-900 active:scale-[0.97] transition-colors cursor-pointer whitespace-nowrap"
                         >
                           <CalendarCheck className="w-4 h-4" />
-                          <span>Hẹn xem phòng</span>
+                          <span>
+                            {property.type === 'COMMERCIAL_SPACE' ? 'Hẹn xem mặt bằng' : 'Hẹn xem phòng'}
+                          </span>
                         </button>
 
                         <a
@@ -1188,13 +1202,19 @@ export default function Home() {
                   type="button"
                   onClick={() => {
                     const propName = selectedProperty.name;
+                    const propCode = selectedProperty.code;
+                    const isCommercial = selectedProperty.type === 'COMMERCIAL_SPACE';
                     closePropertyDetails();
-                    askAboutProperty(propName);
+                    askAboutProperty(propName, propCode, isCommercial);
                   }}
                   className="inline-flex items-center gap-2 bg-emerald-700 hover:bg-emerald-800 active:bg-emerald-900 active:scale-[0.98] text-white font-semibold text-xs sm:text-sm px-5 py-2.5 rounded-xl transition-colors cursor-pointer whitespace-nowrap"
                 >
                   <CalendarCheck className="w-4 h-4" />
-                  <span>Hẹn lịch xem phòng này</span>
+                  <span>
+                    {selectedProperty.type === 'COMMERCIAL_SPACE'
+                      ? 'Hẹn lịch xem mặt bằng này'
+                      : 'Hẹn lịch xem phòng này'}
+                  </span>
                 </button>
               </div>
             </div>

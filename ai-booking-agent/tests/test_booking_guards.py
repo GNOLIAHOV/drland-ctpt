@@ -15,7 +15,11 @@ from unittest.mock import MagicMock, patch
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
-from app.agent import build_session_booking_status  # noqa: E402
+from app.agent import (  # noqa: E402
+    build_session_booking_status,
+    get_live_rates_summary,
+    sanitize_ai_reply,
+)
 from app.tools import (  # noqa: E402
     book_appointment_tool,
     clear_session_bookings,
@@ -259,6 +263,44 @@ class TestBookingGuards(unittest.TestCase):
         )
         for bad_name in ("Khách xem phòng", "0943257088"):
             self.assertTrue(is_placeholder_guest_name(bad_name))
+
+    def test_sanitize_ai_reply_removes_markdown_and_em_dash(self) -> None:
+        raw = "### Danh sách phòng\n* **P301-B9** — 4.900.000 đ/tháng\n• *Thoáng mát*\n\n\nGọi ngay!"
+        cleaned = sanitize_ai_reply(raw)
+        self.assertNotIn("###", cleaned)
+        self.assertNotIn("**", cleaned)
+        self.assertNotIn("—", cleaned)
+        self.assertNotIn("•", cleaned)
+        self.assertIn("- P301-B9 - 4.900.000 đ/tháng", cleaned)
+        self.assertIn("- Thoáng mát", cleaned)
+
+    def test_get_live_rates_summary_reads_real_api_rates(self) -> None:
+        mock_client = MagicMock()
+        mock_client.search_properties.return_value = {
+            "success": True,
+            "data": [
+                {
+                    "type": "ROOM",
+                    "monthlyRent": 4900000,
+                    "deposit": 4900000,
+                    "electricityRate": 3800,
+                    "waterRate": 20000,
+                    "serviceFee": 50000,
+                },
+                {
+                    "type": "COMMERCIAL_SPACE",
+                    "monthlyRent": 12000000,
+                    "deposit": 24000000,
+                    "electricityRate": 3800,
+                    "waterRate": 20000,
+                    "serviceFee": 100000,
+                },
+            ],
+        }
+        with patch("app.agent.core_client", mock_client):
+            summary = get_live_rates_summary()
+        self.assertIn("Phòng trọ: điện 3.800 đ/kWh, nước 20.000 đ/m³, phí dịch vụ 50.000 đ/tháng, cọc 1 tháng tiền thuê", summary)
+        self.assertIn("Mặt bằng kinh doanh: điện 3.800 đ/kWh, nước 20.000 đ/m³, phí dịch vụ 100.000 đ/tháng, cọc 2 tháng tiền thuê", summary)
 
 
 if __name__ == "__main__":
