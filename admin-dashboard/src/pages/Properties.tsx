@@ -1348,7 +1348,7 @@ export default function Properties() {
     if (item.status !== 'AVAILABLE') {
       const statusLabel = STATUS_BADGE[item.status]?.label || item.status;
       setBannerError(
-        `Không thể xóa phòng "${item.code}" vì phòng đang ở trạng thái "${statusLabel}". Chỉ những phòng đang trống (AVAILABLE) mới được phép xóa.`,
+        `Không thể xóa phòng "${item.code}" vì phòng đang ở trạng thái "${statusLabel}". Chỉ có thể xóa phòng đang trống.`,
       );
       return;
     }
@@ -1402,7 +1402,7 @@ export default function Properties() {
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div className="min-w-0">
           <h1 className="text-2xl font-bold text-stone-900">
-            Quản Lý Tòa Nhà &amp; Phòng Thuê
+            Quản lý nhà &amp; phòng thuê
           </h1>
           <p className="text-xs sm:text-sm text-stone-500 mt-1">
             Quản lý danh sách tòa nhà, phòng trọ và mặt bằng cho thuê, cập nhật đơn giá và trạng thái đón khách.
@@ -1954,7 +1954,7 @@ export default function Properties() {
                           <span className="text-xs font-normal text-stone-400"> / thg</span>
                         </div>
                         <div className="text-[11px] text-stone-500 mt-0.5">
-                          Điện: {new Intl.NumberFormat('vi-VN').format(item.electricityRate)}đ • Nước: {new Intl.NumberFormat('vi-VN').format(item.waterRate)}đ
+                          Điện: {new Intl.NumberFormat('vi-VN').format(item.electricityRate)}đ | Nước: {new Intl.NumberFormat('vi-VN').format(item.waterRate)}đ
                         </div>
                       </td>
 
@@ -2039,7 +2039,7 @@ export default function Properties() {
                 <h3 className="text-lg font-bold text-stone-900">
                   {editingProperty
                     ? `Chỉnh sửa thông tin: Phòng ${editingProperty.code}`
-                    : 'Thêm Phòng / Mặt Bằng Mới'}
+                    : 'Thêm phòng / mặt bằng mới'}
                 </h3>
                 <p className="text-xs text-stone-500 mt-0.5">
                   {houses.find((h) => h.id === form.houseId)?.name || `Hệ thống quản lý nhà trọ ${contractSettings.brandName?.trim() || 'Logen Development'}`}
@@ -2135,7 +2135,7 @@ export default function Properties() {
                         Kéo & thả ảnh phòng vào đây, hoặc <span className="text-emerald-700 underline font-semibold">Bấm để chọn file từ máy</span>
                       </p>
                       <p className="text-[11px] text-stone-400 mt-1">
-                        Hỗ trợ file JPG, PNG, WEBP tối đa 5MB/ảnh • Có thể chọn nhiều ảnh cùng lúc
+                        Hỗ trợ file JPG, PNG, WEBP tối đa 5MB/ảnh (chọn được nhiều ảnh cùng lúc)
                       </p>
                     </div>
                   )}
@@ -2263,7 +2263,7 @@ export default function Properties() {
                   <option value="">-- Chưa gán vào tòa nhà nào --</option>
                   {houses.map((h) => (
                     <option key={h.id} value={h.id}>
-                      {h.code} — {h.name} ({h.address})
+                      {h.code} - {h.name} ({h.address})
                     </option>
                   ))}
                 </select>
@@ -2318,7 +2318,7 @@ export default function Properties() {
                     required
                     value={form.name}
                     onChange={(e) => setForm({ ...form, name: e.target.value })}
-                    placeholder="VD: Phòng Trọ Gác Đúc Ban Công"
+                    placeholder="VD: Phòng trọ gác đúc có ban công"
                     className="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm bg-stone-50 focus:bg-white focus:outline-none focus:border-emerald-600 font-semibold"
                   />
                 </div>
@@ -3476,7 +3476,7 @@ export default function Properties() {
               <div>
                 <h3 className="text-lg font-bold text-stone-900 flex items-center gap-2">
                   <Building2 className="w-4 h-4 text-emerald-700 shrink-0" />
-                  <span>{editingHouse ? `Chỉnh sửa Tòa nhà: ${editingHouse.code}` : 'Thêm Tòa Nhà / Cơ Sở Mới'}</span>
+                  <span>{editingHouse ? `Chỉnh sửa tòa nhà: ${editingHouse.code}` : 'Thêm tòa nhà mới'}</span>
                 </h3>
                 <p className="text-xs text-stone-500 mt-0.5">
                   Cấu hình địa chỉ và đơn giá điện nước mặc định cho toàn bộ phòng trong tòa nhà
@@ -3684,12 +3684,12 @@ export default function Properties() {
                       <FileText className="w-5 h-5 text-emerald-700 shrink-0" />
                       <span>
                         {isCommercial
-                          ? `Hợp Đồng Thuê Mặt Bằng ${contractProperty.code}`
-                          : `Hợp Đồng Thuê Phòng ${contractProperty.code}`}
+                          ? `Hợp đồng thuê mặt bằng ${contractProperty.code}`
+                          : `Hợp đồng thuê phòng ${contractProperty.code}`}
                       </span>
                     </h3>
                     <p className="text-xs text-stone-500 mt-0.5">
-                      Khách thuê: {contractProperty.tenantName || 'Chưa cập nhật'} · Tự động điền từ hồ sơ phòng
+                      Khách thuê: {contractProperty.tenantName || 'Chưa cập nhật'} (tự động điền từ hồ sơ phòng)
                     </p>
                   </div>
                   <button
@@ -3713,8 +3713,8 @@ export default function Properties() {
                       </p>
                       <h4 className="text-base sm:text-lg font-bold text-stone-900 pt-3">
                         {isCommercial
-                          ? 'Hợp Đồng Thuê Mặt Bằng Kinh Doanh'
-                          : 'Hợp Đồng Thuê Phòng Trọ'}
+                          ? 'HỢP ĐỒNG THUÊ MẶT BẰNG KINH DOANH'
+                          : 'HỢP ĐỒNG THUÊ PHÒNG TRỌ'}
                       </h4>
                       <p className="text-xs italic text-stone-500 tabular-nums">
                         Số: {contractProperty.code}/{CURRENT_CONTRACT_YEAR}/HĐT-{brand.toUpperCase()}

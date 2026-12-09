@@ -95,7 +95,7 @@ export default function Dashboard() {
 
   const handleMarkAsPaid = async (item: BillingItem) => {
     const confirmed = window.confirm(
-      `Xác nhận gạch nợ (đã thanh toán) hóa đơn kỳ ${String(item.periodMonth).padStart(2, '0')}/${item.periodYear} của phòng “${item.property.code}” (${formatVND(item.totalAmount)})?`,
+      `Xác nhận đã thu tiền hóa đơn kỳ ${String(item.periodMonth).padStart(2, '0')}/${item.periodYear} của phòng "${item.property.code}" (${formatVND(item.totalAmount)})?`,
     );
     if (!confirmed) return;
 
@@ -181,10 +181,10 @@ export default function Dashboard() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-stone-900 tracking-tight">
-            Bảng Điều Khiển Vận Hành
+            Tổng quan
           </h1>
           <p className="text-xs sm:text-sm text-stone-500 mt-1">
-            Theo dõi công suất khai thác, lịch khách hẹn xem và công nợ tiền thuê theo từng cơ sở.
+            Xem nhanh tình trạng phòng thuê, lịch khách hẹn xem và tiền phòng chưa thu theo từng nhà.
           </p>
         </div>
 
@@ -411,7 +411,7 @@ export default function Dashboard() {
             <div>
               <h3 className="font-bold text-base text-stone-900 flex items-center gap-2">
                 <CalendarClock className="w-4 h-4 text-emerald-700" />
-                <span>Khách Hẹn Xem Phòng Gần Đây</span>
+                <span>Lịch hẹn xem phòng mới nhất</span>
               </h3>
               <p className="text-xs text-stone-500 mt-0.5">
                 Danh sách khách đăng ký xem phòng cần liên hệ xác nhận giờ hẹn
@@ -497,7 +497,7 @@ export default function Dashboard() {
             <div>
               <h3 className="font-bold text-base text-stone-900 flex items-center gap-2">
                 <ReceiptText className="w-4 h-4 text-rose-700" />
-                <span>Hóa Đơn Chưa Thu Tiền Tháng Này</span>
+                <span>Hóa đơn chưa thu tháng này</span>
               </h3>
               <p className="text-xs text-stone-500 mt-0.5">
                 Danh sách các đơn vị chưa hoàn tất thanh toán tiền thuê và điện nước
@@ -557,7 +557,7 @@ export default function Dashboard() {
                       title="Xác nhận khách đã nộp tiền"
                     >
                       <Check className="w-3.5 h-3.5" />
-                      <span>{payingId === bill.id ? 'Đang lưu…' : 'Gạch nợ'}</span>
+                      <span>{payingId === bill.id ? 'Đang lưu...' : 'Đã thu'}</span>
                     </button>
                   </div>
                 </div>

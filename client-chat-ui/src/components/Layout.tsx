@@ -51,7 +51,7 @@ export default function Layout() {
               className="inline-flex items-center gap-1.5 text-blue-600 hover:text-blue-700 active:opacity-75 font-semibold transition-colors"
             >
               <MessageCircle className="w-3.5 h-3.5" />
-              <span>Zalo Chủ Nhà</span>
+              <span>Nhắn Zalo chủ nhà</span>
             </a>
           </div>
         </div>
@@ -152,19 +152,19 @@ export default function Layout() {
               </div>
               <div>
                 <span className="font-bold text-base text-stone-900">
-                  HỆ THỐNG {settings.brandName}
+                  {settings.brandName}
                 </span>
-                <p className="text-[11px] text-stone-500">Hệ thống cho thuê phòng trọ và mặt bằng tại TP.HCM</p>
+                <p className="text-[11px] text-stone-500">Cho thuê phòng trọ và mặt bằng tại TP.HCM</p>
               </div>
             </div>
 
-            <div className="flex items-center gap-4 text-xs font-medium tabular-nums">
+            <div className="flex items-center gap-3 text-xs font-medium tabular-nums">
               <a href={telHref} className="text-stone-800 hover:text-emerald-700">
                 Hotline: {settings.hotline}
               </a>
-              <span>•</span>
+              <span className="text-stone-300">|</span>
               <a href={zaloHref} target="_blank" rel="noreferrer" className="text-blue-600 hover:text-blue-700">
-                Zalo Hỗ Trợ 24/7
+                Zalo hỗ trợ
               </a>
             </div>
           </div>

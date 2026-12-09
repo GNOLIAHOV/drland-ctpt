@@ -45,7 +45,7 @@ export default function Login() {
 
   useEffect(() => {
     const brand = brandName.trim() || 'Logen Development';
-    document.title = `Đăng nhập — ${brand}`;
+    document.title = `Đăng nhập - ${brand}`;
   }, [brandName]);
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {

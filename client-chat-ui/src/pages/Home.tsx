@@ -119,7 +119,7 @@ export default function Home() {
       setProperties(availableItems);
     } catch {
       setError(
-        'Không thể tải danh sách phòng từ máy chủ (core-api: 3001). Vui lòng đảm bảo dịch vụ đang hoạt động.'
+        'Hiện chưa tải được danh sách phòng. Vui lòng tải lại trang hoặc gọi trực tiếp hotline để được hỗ trợ.'
       );
     } finally {
       setIsLoading(false);
@@ -236,11 +236,11 @@ export default function Home() {
           {/* Nội dung Banner */}
           <div className="relative z-10 p-6 sm:p-10 lg:p-14 max-w-2xl space-y-4">
             <h1 className="text-2xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-white leading-tight [text-wrap:balance]">
-              Phòng Trọ &amp; Mặt Bằng Chính Chủ {settings.brandName}
+              Phòng trọ &amp; mặt bằng chính chủ {settings.brandName}
             </h1>
 
             <p className="text-xs sm:text-sm text-stone-200 leading-relaxed max-w-xl">
-              Dịch vụ cho thuê phòng trọ và mặt bằng kinh doanh tại <strong className="text-white font-semibold">{formatNaturalAddressList(houses)}</strong>. Khóa vân tay 2 lớp, giờ giấc tự do không chung chủ, giá niêm yết minh bạch.
+              Cho thuê phòng trọ và mặt bằng tại <strong className="text-white font-semibold">{formatNaturalAddressList(houses)}</strong>. Khóa vân tay, giờ giấc tự do, không chung chủ, giá điện nước rõ ràng.
             </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-2">
@@ -269,7 +269,7 @@ export default function Home() {
                 className="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 active:bg-blue-800 active:scale-[0.98] text-white font-semibold text-xs sm:text-sm px-4 py-3 rounded-xl transition-colors whitespace-nowrap shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
               >
                 <MessageCircle className="w-4 h-4 shrink-0" />
-                <span>Zalo Chủ Nhà</span>
+                <span>Nhắn Zalo chủ nhà</span>
               </a>
             </div>
           </div>
@@ -282,8 +282,8 @@ export default function Home() {
               <ShieldCheck className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="font-bold text-stone-900 text-sm">Chính Chủ 100%</h2>
-              <p className="text-stone-500 text-[11px] mt-0.5">Làm việc trực tiếp chủ nhà, không qua môi giới, không phí ẩn.</p>
+              <h2 className="font-bold text-stone-900 text-sm">Chính chủ 100%</h2>
+              <p className="text-stone-500 text-[11px] mt-0.5">Làm việc trực tiếp với chủ nhà, không qua môi giới, không thu phí dẫn xem.</p>
             </div>
           </div>
 
@@ -292,8 +292,8 @@ export default function Home() {
               <KeyRound className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="font-bold text-stone-900 text-sm">An Ninh Vân Tay 24/7</h2>
-              <p className="text-stone-500 text-[11px] mt-0.5">Khóa cổng vân tay 2 lớp, camera các tầng, giờ giấc tự do.</p>
+              <h2 className="font-bold text-stone-900 text-sm">Khóa vân tay, an ninh 24/7</h2>
+              <p className="text-stone-500 text-[11px] mt-0.5">Cửa vân tay 2 lớp, camera các tầng, giờ giấc đi lại tự do.</p>
             </div>
           </div>
 
@@ -302,8 +302,8 @@ export default function Home() {
               <Zap className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="font-bold text-stone-900 text-sm">Chi Phí Minh Bạch</h2>
-              <p className="text-stone-500 text-[11px] mt-0.5">Đồng hồ điện nước riêng từng phòng, niêm yết rõ ràng.</p>
+              <h2 className="font-bold text-stone-900 text-sm">Chi phí rõ ràng</h2>
+              <p className="text-stone-500 text-[11px] mt-0.5">Đồng hồ điện, nước riêng từng phòng, báo giá rõ trước khi ký hợp đồng.</p>
             </div>
           </div>
         </div>
@@ -313,10 +313,10 @@ export default function Home() {
       <section id="rooms" className="scroll-mt-24 space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
           <h2 className="text-xl sm:text-2xl font-bold text-stone-900">
-            Danh Sách Phòng Đang Trống &amp; Vào Ở Ngay
+            Phòng &amp; mặt bằng đang trống
           </h2>
           <p className="text-xs text-stone-500">
-            Ảnh chụp thực tế 100%, cập nhật hôm nay
+            Ảnh chụp thực tế tại nhà, cập nhật hôm nay
           </p>
         </div>
 
@@ -381,7 +381,7 @@ export default function Home() {
                 className="bg-stone-50 hover:bg-stone-100 text-stone-800 text-xs sm:text-sm font-medium rounded-xl px-3.5 py-2.5 border border-stone-200 focus:border-emerald-600 focus:outline-none cursor-pointer"
               >
                 <option value="ALL">Mọi mức giá</option>
-                <option value="3500000">Dưới 3.5 triệu</option>
+                <option value="3500000">Dưới 3,5 triệu</option>
                 <option value="5000000">Dưới 5 triệu</option>
                 <option value="8000000">Dưới 8 triệu</option>
               </select>
@@ -391,7 +391,7 @@ export default function Home() {
                 <button
                   type="button"
                   onClick={() => setViewMode('grid')}
-                  title="Xem dạng lưới (Grid view - Khuyên dùng)"
+                  title="Xem dạng lưới"
                   className={`p-2 rounded-lg transition-colors cursor-pointer ${
                     viewMode === 'grid'
                       ? 'bg-white text-emerald-800 shadow-xs font-bold'
@@ -403,7 +403,7 @@ export default function Home() {
                 <button
                   type="button"
                   onClick={() => setViewMode('list')}
-                  title="Xem dạng danh sách ngang (List view)"
+                  title="Xem dạng danh sách"
                   className={`p-2 rounded-lg transition-colors cursor-pointer ${
                     viewMode === 'list'
                       ? 'bg-white text-emerald-800 shadow-xs font-bold'
@@ -465,7 +465,7 @@ export default function Home() {
           {/* Thanh trạng thái số lượng phòng */}
           <div className="mt-4 pt-3 border-t border-stone-100 flex items-center justify-between text-xs text-stone-500">
             <div>
-              Hiện có <span className="font-bold text-stone-900">{filteredProperties.length}</span> chỗ ở đang mở thuê
+              Hiện có <span className="font-bold text-stone-900">{filteredProperties.length}</span> phòng / mặt bằng đang trống
             </div>
             <div>
               <span className="font-medium text-emerald-800">Phòng thật chính chủ, cập nhật hôm nay</span>
@@ -611,7 +611,7 @@ export default function Home() {
                       <div className="flex items-start gap-1.5 text-xs text-stone-600">
                         <MapPin className="w-3.5 h-3.5 text-emerald-700 shrink-0 mt-0.5" />
                         <span className="line-clamp-1">
-                          {property.house?.name ? `${property.house.name} — ${property.address}` : property.address}
+                          {property.house?.name ? `${property.house.name} - ${property.address}` : property.address}
                         </span>
                       </div>
 
@@ -761,7 +761,7 @@ export default function Home() {
                       <div className="flex items-center gap-1.5 text-xs text-stone-600">
                         <MapPin className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
                         <span className="line-clamp-1">
-                          {property.house?.name ? `${property.house.name} — ${property.address}` : property.address}
+                          {property.house?.name ? `${property.house.name} - ${property.address}` : property.address}
                         </span>
                       </div>
 
@@ -844,10 +844,10 @@ export default function Home() {
       <section id="amenities" className="scroll-mt-24 pt-6 border-t border-stone-200">
         <div className="max-w-2xl space-y-1.5 mb-8">
           <h2 className="text-2xl sm:text-3xl font-bold text-stone-900">
-            Tiêu Chuẩn Tiện Ích Văn Minh Tại {settings.brandName}
+            Tiện ích tại nhà trọ {settings.brandName}
           </h2>
           <p className="text-xs sm:text-sm text-stone-600 leading-relaxed">
-            Mỗi góc sinh hoạt đều được đầu tư bài bản từ hệ thống camera an ninh, hầm gửi xe đến khu giặt phơi thoáng gió, mang lại sự tiện nghi và an tâm lâu dài.
+            Nhà có sẵn chỗ để xe tầng trệt, khóa vân tay, camera an ninh, wifi từng tầng và sân phơi đồ rộng rãi.
           </p>
         </div>
 
@@ -855,53 +855,53 @@ export default function Home() {
           <div className="bg-white p-5 rounded-xl border border-stone-200 border-t-2 border-t-emerald-700 space-y-2">
             <h3 className="font-bold text-base text-stone-900 flex items-center gap-2">
               <Bike className="w-4 h-4 text-emerald-700 shrink-0" />
-              <span>Hầm Để Xe Trong Nhà</span>
+              <span>Chỗ để xe tầng trệt</span>
             </h3>
             <p className="text-xs text-stone-600 leading-relaxed">
-              Bãi đỗ xe máy rộng rãi ngay tầng trệt, có cửa cuốn điện, khóa vân tay và camera giám sát 24/7 bảo vệ phương tiện an toàn.
+              Để xe máy trong nhà ngay tầng trệt, có cửa cuốn, khóa vân tay và camera theo dõi 24/7.
             </p>
           </div>
 
           <div className="bg-white p-5 rounded-xl border border-stone-200 border-t-2 border-t-emerald-700 space-y-2">
             <h3 className="font-bold text-base text-stone-900 flex items-center gap-2">
               <Shirt className="w-4 h-4 text-emerald-700 shrink-0" />
-              <span>Sân Phơi &amp; Máy Giặt</span>
+              <span>Sân phơi &amp; máy giặt</span>
             </h3>
             <p className="text-xs text-stone-600 leading-relaxed">
-              Sân thượng thoáng rộng đón nắng gió tự nhiên giúp quần áo khô nhanh thơm tho, có sẵn khu vực đầu cấp thoát nước cho máy giặt riêng.
+              Sân thượng rộng, thoáng gió để phơi đồ; có sẵn đường cấp thoát nước lắp máy giặt riêng.
             </p>
           </div>
 
           <div className="bg-white p-5 rounded-xl border border-stone-200 border-t-2 border-t-emerald-700 space-y-2">
             <h3 className="font-bold text-base text-stone-900 flex items-center gap-2">
               <Wifi className="w-4 h-4 text-emerald-700 shrink-0" />
-              <span>Wifi Từng Tầng Ổn Định</span>
+              <span>Wifi riêng từng tầng</span>
             </h3>
             <p className="text-xs text-stone-600 leading-relaxed">
-              Trang bị hệ thống phát Wifi chuyên dụng từng tầng với đường truyền cáp quang tốc độ cao, ổn định cho học tập và làm việc online.
+              Lắp bộ phát wifi riêng ở từng tầng, mạng cáp quang ổn định cho việc học và làm việc tại nhà.
             </p>
           </div>
 
           <div className="bg-white p-5 rounded-xl border border-stone-200 border-t-2 border-t-emerald-700 space-y-2">
             <h3 className="font-bold text-base text-stone-900 flex items-center gap-2">
               <Wrench className="w-4 h-4 text-emerald-700 shrink-0" />
-              <span>Hỗ Trợ Kỹ Thuật Nhanh</span>
+              <span>Sửa chữa điện nước nhanh</span>
             </h3>
             <p className="text-xs text-stone-600 leading-relaxed">
-              Đội ngũ quản lý tận tâm, hỗ trợ kiểm tra và khắc phục các vấn đề điện nước, thiết bị phòng nhanh chóng ngay trong ngày.
+              Khi có sự cố điện, nước hoặc thiết bị trong phòng, quản lý hỗ trợ kiểm tra và sửa ngay trong ngày.
             </p>
           </div>
         </div>
       </section>
 
-      {/* 4. VỊ TRÍ ĐẮC ĐỊA & KẾT NỐI KHU VỰC */}
+      {/* 4. VỊ TRÍ & ĐI LẠI */}
       <section id="location" className="scroll-mt-24 pt-6 border-t border-stone-200">
         <div className="max-w-2xl space-y-1.5 mb-8">
           <h2 className="text-2xl sm:text-3xl font-bold text-stone-900">
-            Vị Trí Đắc Địa Bình Thạnh: Di Chuyển Dễ Dàng
+            Vị trí thuận tiện đi lại
           </h2>
           <p className="text-xs sm:text-sm text-stone-600 leading-relaxed">
-            Các cơ sở tọa lạc tại <strong className="text-stone-900 font-semibold">{formatNaturalAddressList(houses)}</strong>, khu vực an ninh yên tĩnh, thuận tiện di chuyển vào trung tâm và các trường Đại học.
+            Nhà nằm tại <strong className="text-stone-900 font-semibold">{formatNaturalAddressList(houses)}</strong>, khu vực yên tĩnh, đi lại gần trung tâm Quận 1 và nhiều trường đại học.
           </p>
         </div>
 
@@ -910,17 +910,17 @@ export default function Home() {
           <div className="lg:col-span-2 bg-white rounded-xl border border-stone-200 p-6 sm:p-7 space-y-5">
             <h3 className="font-bold text-base text-stone-900 flex items-center gap-2">
               <Navigation className="w-4 h-4 text-emerald-700" />
-              <span>Khoảng cách di chuyển tới các điểm trọng điểm</span>
+              <span>Gần các địa điểm quen thuộc</span>
             </h3>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-5 pt-3 border-t border-stone-100 text-xs">
               <div className="space-y-1.5">
                 <div className="flex items-center gap-2 font-bold text-stone-900">
                   <GraduationCap className="w-4 h-4 text-emerald-700 shrink-0" />
-                  <span>5 đến 7 phút tới các trường Đại học</span>
+                  <span>5 đến 7 phút tới các trường đại học</span>
                 </div>
                 <p className="text-stone-600 leading-relaxed">
-                  Đại học HUTECH, ĐH Kinh tế - Tài chính (UEF), ĐH Mỹ Thuật, ĐH Ngoại Thương CS2, ĐH Giao thông Vận tải.
+                  Gần ĐH HUTECH, ĐH Kinh tế - Tài chính (UEF), ĐH Mỹ Thuật, ĐH Ngoại Thương CS2, ĐH Giao thông Vận tải.
                 </p>
               </div>
 
@@ -930,27 +930,27 @@ export default function Home() {
                   <span>3 đến 5 phút sang Quận 1 &amp; Landmark 81</span>
                 </div>
                 <p className="text-stone-600 leading-relaxed">
-                  Chỉ cách cầu Thị Nghè, Thảo Cầm Viên, Quận 1 và khu đô thị Vinhomes Central Park vài phút di chuyển thuận tiện.
+                  Gần cầu Thị Nghè, Thảo Cầm Viên, Quận 1 và khu Vinhomes Central Park.
                 </p>
               </div>
 
               <div className="space-y-1.5">
                 <div className="flex items-center gap-2 font-bold text-stone-900">
                   <ShoppingBag className="w-4 h-4 text-emerald-700 shrink-0" />
-                  <span>Bán kính 200m ngập tràn tiện ích</span>
+                  <span>Chợ &amp; siêu thị trong bán kính 200m</span>
                 </div>
                 <p className="text-stone-600 leading-relaxed">
-                  Chợ Thị Nghè, siêu thị Bách Hóa Xanh, WinMart+, tiệm thuốc tây 24/7 và vô số hàng quán ăn uống phong phú khu Bình Thạnh.
+                  Gần chợ Thị Nghè, Bách Hóa Xanh, WinMart+, nhà thuốc 24/7 và nhiều quán ăn bình dân.
                 </p>
               </div>
 
               <div className="space-y-1.5">
                 <div className="flex items-center gap-2 font-bold text-stone-900">
                   <Building2 className="w-4 h-4 text-emerald-700 shrink-0" />
-                  <span>Khu dân cư văn minh, yên tĩnh</span>
+                  <span>Khu dân cư yên tĩnh, không ngập</span>
                 </div>
                 <p className="text-stone-600 leading-relaxed">
-                  Hẻm an ninh, dân trí cao, không ngập nước khi mưa lớn, môi trường lý tưởng để nghỉ ngơi và tập trung làm việc.
+                  Hẻm an ninh, sạch sẽ, không ngập khi mưa lớn, yên tĩnh để nghỉ ngơi và học tập.
                 </p>
               </div>
             </div>
@@ -960,10 +960,10 @@ export default function Home() {
           <div className="bg-stone-900 text-stone-100 rounded-xl p-6 sm:p-7 flex flex-col justify-between space-y-6 border border-stone-800">
             <div className="space-y-4">
               <h3 className="text-xl sm:text-2xl font-bold text-white leading-snug">
-                Ghé Xem Phòng Thực Tế Hôm Nay
+                Đặt lịch xem phòng trực tiếp
               </h3>
               <p className="text-xs text-stone-300 leading-relaxed">
-                Quản lý luôn sẵn sàng đón tiếp Anh/Chị ghé xem trực tiếp từng phòng, trải nghiệm không gian sống và đối chiếu tiện nghi.
+                Anh/chị có thể hẹn giờ qua xem phòng trực tiếp với chủ nhà, kiểm tra kỹ phòng và điện nước trước khi thuê.
               </p>
 
               <div className="space-y-2.5 pt-3 text-xs border-t border-stone-800">
@@ -1140,7 +1140,7 @@ export default function Home() {
                         <MapPin className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
                         <span>
                           {selectedProperty.house?.name
-                            ? `${selectedProperty.house.name} — ${selectedProperty.address}`
+                            ? `${selectedProperty.house.name} - ${selectedProperty.address}`
                             : selectedProperty.address}
                         </span>
                       </div>
@@ -1157,7 +1157,7 @@ export default function Home() {
                   </div>
 
                   <div className="pt-3 border-t border-stone-100 text-[11px] text-stone-500">
-                    Hình ảnh chụp thực tế tại phòng. Quý khách có thể đặt lịch để qua xem trực tiếp bất kỳ lúc nào.
+                    Hình ảnh chụp thực tế tại phòng. Anh/chị có thể đặt lịch qua xem trực tiếp bất kỳ lúc nào.
                   </div>
                 </div>
               </div>

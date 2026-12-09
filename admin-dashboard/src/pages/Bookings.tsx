@@ -204,7 +204,7 @@ export default function Bookings() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-stone-900 tracking-tight">
-            Quản Lý Lịch Hẹn Xem Phòng
+            Quản lý lịch hẹn xem phòng
           </h1>
           <p className="text-xs sm:text-sm text-stone-500 mt-1">
             Danh sách khách đăng ký hẹn giờ qua xem phòng trọ và mặt bằng tại các cơ sở.
@@ -366,7 +366,7 @@ export default function Bookings() {
                           <span>{item.appointmentTime || 'Chưa định giờ'}</span>
                           {appointmentHour && (
                             <span className="text-emerald-700 font-bold">
-                              • {appointmentHour}
+                              ({appointmentHour})
                             </span>
                           )}
                         </div>

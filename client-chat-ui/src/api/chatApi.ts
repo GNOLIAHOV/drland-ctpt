@@ -222,9 +222,9 @@ export function formatTopBarAddresses(houses: HouseItem[]): string {
   }
   const suffix = extractSharedAreaSuffix(houses);
   if (addrs.length > 4) {
-    return `${addrs.slice(0, 3).join(', ')} (+${addrs.length - 3} cơ sở khác) — ${suffix}`;
+    return `${addrs.slice(0, 3).join(', ')} (+${addrs.length - 3} cơ sở khác), ${suffix}`;
   }
-  return `${addrs.join(', ')} — ${suffix}`;
+  return `${addrs.join(', ')}, ${suffix}`;
 }
 
 export function formatNaturalAddressList(houses: HouseItem[]): string {

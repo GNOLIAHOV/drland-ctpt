@@ -221,8 +221,8 @@ def generate_autonomous_fallback(user_message: str) -> str:
         phone = phone_match.group(1)
         if normalize_phone(phone) in get_landlord_phones():
             return (
-                f"Dạ đó là số Hotline của hệ thống {brand_name} rồi ạ. "
-                "Anh/Chị vui lòng để lại số điện thoại riêng và tên của mình để em xếp lịch đón tiếp chu đáo nhất nhé!"
+                f"Dạ đó là số hotline của {brand_name} ạ. "
+                "Anh/chị để lại giúp em tên và số điện thoại riêng để em xếp lịch xem phòng nhé!"
             )
         # Tự động tạo booking với căn trống đầu tiên nếu có
         target_property = available_units[0] if available_units else (properties[0] if properties else None)
@@ -240,10 +240,10 @@ def generate_autonomous_fallback(user_message: str) -> str:
                 prop_addr = target_property.get("address") or houses_summary
                 prop_code = target_property.get("code", "")
                 return (
-                    f"Dạ em đã ghi nhận lịch hẹn xem ({prop_code}) của Anh/Chị qua số điện thoại {phone} rồi ạ!\n\n"
-                    f"Địa chỉ đón tiếp: {prop_addr}.\n"
-                    f"Quản lý nhà sẽ gọi lại xác nhận ngay để chuẩn bị đón Anh/Chị chu đáo nhất.\n"
-                    f"Nếu cần hỗ trợ gấp, Anh/Chị gọi trực tiếp Hotline/Zalo: {hotline} nhé ạ!"
+                    f"Dạ em đã ghi nhận lịch hẹn xem phòng {prop_code} qua số điện thoại {phone} rồi ạ.\n\n"
+                    f"Địa chỉ xem phòng: {prop_addr}.\n"
+                    f"Quản lý nhà sẽ gọi lại xác nhận giờ đón anh/chị.\n"
+                    f"Cần hỗ trợ gấp anh/chị gọi/nhắn Zalo: {hotline} nhé ạ!"
                 )
             logger.warning("Fallback create_booking thất bại: %s", booking_res.get("error"))
             return (
@@ -266,7 +266,7 @@ def generate_autonomous_fallback(user_message: str) -> str:
             area = unit.get("area", "")
             loc_suffix = f" ({location})" if location else ""
             unit_label = "Mặt bằng" if unit.get("type") == "COMMERCIAL_SPACE" else "Phòng"
-            intro_lines.append(f"• {unit_label} {code} ({name}){loc_suffix}: Diện tích {area}m², giá thuê {rent}/tháng.")
+            intro_lines.append(f"- {unit_label} {code} ({name}){loc_suffix}: diện tích {area}m², giá thuê {rent}/tháng.")
 
         intro_lines.append(
             "\nAnh/Chị có thể bấm trực tiếp vào ảnh từng căn trên trang web để xem trọn bộ ảnh thực tế, "

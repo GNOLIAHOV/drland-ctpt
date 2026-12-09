@@ -117,7 +117,7 @@ export default function Layout() {
 
   useEffect(() => {
     const brand = systemSettings.brandName.trim() || 'Logen Development';
-    document.title = `${brand} — Hệ Thống Quản Lý Cơ Sở Lưu Trú & Cho Thuê`;
+    document.title = `${brand} - Hệ thống quản lý`;
   }, [systemSettings.brandName]);
 
   useEffect(() => {
@@ -172,7 +172,7 @@ export default function Layout() {
       setSystemSettings(updated);
       setContactForm(updated);
       window.dispatchEvent(new CustomEvent('drland:settings-updated', { detail: res.data }));
-      setModalSuccess('Đã lưu và đồng bộ thông tin liên hệ lên toàn hệ thống.');
+      setModalSuccess('Đã lưu thông tin liên hệ thành công.');
     } catch (err: unknown) {
       setModalError(extractError(err, 'Không thể lưu cấu hình liên hệ.'));
     } finally {
@@ -325,10 +325,10 @@ export default function Layout() {
           <header className="sticky top-0 z-20 h-18 bg-white border-b border-stone-200 px-4 sm:px-6 flex items-center justify-between shrink-0 gap-3">
             <div className="min-w-0 flex-1">
               <h2 className="text-base font-bold text-stone-900 truncate">
-                Hệ Thống Quản Lý {systemSettings.brandName}
+                Hệ thống quản lý {systemSettings.brandName}
               </h2>
               <p className="hidden 2xl:block text-xs text-stone-500 truncate">
-                Sổ quản lý cơ sở lưu trú, hợp đồng thuê và thu chi định kỳ
+                Quản lý phòng trọ, mặt bằng, hợp đồng thuê và hóa đơn điện nước
               </p>
             </div>
 
@@ -411,10 +411,10 @@ export default function Layout() {
             <div className="px-6 py-4 border-b border-stone-200 flex items-center justify-between shrink-0 bg-white">
               <div>
                 <h3 className="text-base sm:text-lg font-bold text-stone-900">
-                  Tài Khoản &amp; Cài Đặt Hệ Thống
+                  Tài khoản &amp; cài đặt
                 </h3>
                 <p className="text-xs text-stone-500 mt-0.5">
-                  Quản lý thông tin liên hệ đồng bộ và bảo mật tài khoản quản trị
+                  Chỉnh sửa thông tin liên hệ và đổi mật khẩu quản trị
                 </p>
               </div>
               <button
@@ -557,7 +557,7 @@ export default function Layout() {
                   </div>
 
                   <p className="text-[11px] text-stone-500 leading-relaxed">
-                    Thay đổi tại đây sẽ lưu trực tiếp vào cơ sở dữ liệu và tự động đồng bộ sang trang khách thuê, mẫu hợp đồng và kênh tư vấn hẹn lịch.
+                    Thay đổi tại đây sẽ cập nhật ngay sang trang khách thuê, mẫu hợp đồng và khung chat tư vấn..
                   </p>
                 </div>
 

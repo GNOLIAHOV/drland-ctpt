@@ -67,7 +67,7 @@ export function ChatWidgetProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const brand = settings.brandName?.trim() || 'Logen Development';
-    document.title = `${brand} — Dịch Vụ Cho Thuê Phòng Trọ & Mặt Bằng Chính Chủ TP.HCM`;
+    document.title = `${brand} - Cho thuê phòng trọ & mặt bằng`;
   }, [settings.brandName]);
 
   const openChat = () => setIsOpen(true);

@@ -716,7 +716,7 @@ export default function Billings() {
 
     const periodLabel = `${String(item.periodMonth).padStart(2, '0')}/${item.periodYear}`;
     const confirmed = window.confirm(
-      `Xác nhận gạch nợ (đã thanh toán) hóa đơn kỳ ${periodLabel} của phòng "${item.property.code}" với số tiền ${formatVND(item.totalAmount)}?`,
+      `Xác nhận đã thu tiền hóa đơn kỳ ${periodLabel} của phòng "${item.property.code}" (${formatVND(item.totalAmount)})?`,
     );
     if (!confirmed) return;
 
@@ -862,7 +862,7 @@ export default function Billings() {
           ctx.fillStyle = '#0f172a';
           ctx.font = 'bold 15px "Be Vietnam Pro", system-ui, -apple-system, sans-serif';
           ctx.fillText(
-            `${bill.property?.code || ''} · ${bill.property?.name || ''}`,
+            `${bill.property?.code || ''} - ${bill.property?.name || ''}`,
             54,
             barY + 39,
           );
@@ -991,7 +991,7 @@ export default function Billings() {
           ctx.fillStyle = '#0f172a';
           ctx.font = 'bold 12px "Be Vietnam Pro", system-ui, -apple-system, sans-serif';
           ctx.fillText(
-            `Kênh nhận: ${paymentConfig.bankName} · STK: ${paymentConfig.accountNumber} (${paymentConfig.accountName})`,
+            `Kênh nhận: ${paymentConfig.bankName} | STK: ${paymentConfig.accountNumber} (${paymentConfig.accountName})`,
             54,
             infoY + 23,
           );
@@ -999,7 +999,7 @@ export default function Billings() {
           ctx.fillStyle = '#475569';
           ctx.font = 'normal 11px "Be Vietnam Pro", system-ui, -apple-system, sans-serif';
           ctx.fillText(
-            `Nội dung CK: ${memo} · Quét mã bằng ứng dụng Ngân hàng hoặc ZaloPay`,
+            `Nội dung CK: ${memo} - Quét mã bằng ứng dụng ngân hàng hoặc ZaloPay`,
             54,
             infoY + 42,
           );
@@ -1217,7 +1217,7 @@ export default function Billings() {
       localStorage.setItem('drland_payment_config', JSON.stringify(savedConfig));
       window.dispatchEvent(new CustomEvent('drland:settings-updated', { detail: res.data }));
       setIsSettingsOpen(false);
-      setBannerSuccess('Đã lưu và đồng bộ thông tin tài khoản nhận tiền vào cơ sở dữ liệu!');
+      setBannerSuccess('Đã lưu thông tin tài khoản nhận tiền thành công!');
       setTimeout(() => setBannerSuccess(null), 3500);
     } catch (err: unknown) {
       setSettingsError(
@@ -1487,10 +1487,10 @@ export default function Billings() {
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div className="min-w-0">
           <h1 className="text-2xl font-bold text-stone-900">
-            Quản Lý Hóa Đơn & Điện Nước
+            Quản lý hóa đơn &amp; điện nước
           </h1>
           <p className="text-xs sm:text-sm text-stone-500 mt-1">
-            Ghi chỉ số điện nước, tự động tính tổng tiền theo đơn giá niêm yết và theo dõi gạch nợ.
+            Ghi chỉ số điện nước, tính tiền phòng tự động và đánh dấu các hóa đơn đã thu.
           </p>
         </div>
 
@@ -2067,7 +2067,7 @@ export default function Billings() {
                               {copyingQrId === item.id
                                 ? 'Đang tạo…'
                                 : copiedQrId === item.id
-                                  ? '✓ Đã copy!'
+                                  ? 'Đã sao chép'
                                   : 'Ảnh Zalo'}
                             </span>
                           </button>
@@ -2085,10 +2085,10 @@ export default function Billings() {
                               <Copy className="w-3.5 h-3.5 text-stone-500" />
                               <span>
                                 {copiedCashId === item.id
-                                  ? '✓ Đã chép'
+                                  ? 'Đã sao chép'
                                   : copiedTransferId === item.id
-                                    ? '✓ Đã chép'
-                                    : 'Copy tin'}
+                                    ? 'Đã sao chép'
+                                    : 'Chép tin nhắn'}
                               </span>
                               <ChevronDown className="w-3 h-3 text-stone-400" />
                             </button>
@@ -2164,7 +2164,7 @@ export default function Billings() {
                             >
                               <Check className="w-3.5 h-3.5" />
                               <span>
-                                {payingId === item.id ? 'Đang lưu…' : 'Gạch nợ'}
+                                {payingId === item.id ? 'Đang lưu...' : 'Đã thu'}
                               </span>
                             </button>
                           ) : (
@@ -2207,7 +2207,7 @@ export default function Billings() {
             <div className="px-6 py-5 border-b border-stone-200 flex items-center justify-between shrink-0 bg-white">
               <div>
                 <h3 className="text-lg font-bold text-stone-900">
-                  Lập Hóa Đơn Điện Nước & Tiền Phòng
+                  Lập hóa đơn tiền phòng &amp; điện nước
                 </h3>
                 <p className="text-xs text-stone-500 mt-0.5">Tính toán tự động theo đơn giá niêm yết của phòng</p>
               </div>
@@ -2715,7 +2715,7 @@ export default function Billings() {
                         {copyingQrId === selectedQrBill.id
                           ? 'Đang tạo phiếu ảnh…'
                           : copiedQrId === selectedQrBill.id
-                            ? '✓ Đã copy ảnh! Mở Zalo dán (Ctrl+V) ngay'
+                            ? 'Đã sao chép ảnh! Mở Zalo dán (Ctrl+V) ngay'
                             : 'Sao chép ảnh phiếu gửi Zalo'}
                       </span>
                     </button>
@@ -2793,7 +2793,7 @@ export default function Billings() {
                   <div className="bg-emerald-50/70 rounded-xl p-2.5 border border-emerald-200 text-xs text-emerald-950 flex items-start gap-2.5">
                     <Banknote className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
                     <div className="leading-relaxed">
-                      <span className="font-bold">Hình thức thu tiền mặt:</span> Quản lý thu trực tiếp tại phòng và bấm &ldquo;Gạch nợ&rdquo; sau khi đã nhận tiền. Bạn có thể gửi tin nhắn bên dưới để khách chuẩn bị tiền trước.
+                      <span className="font-bold">Hình thức thu tiền mặt:</span> Quản lý thu trực tiếp tại phòng và bấm &ldquo;Đã thu&rdquo; sau khi đã nhận tiền. Bạn có thể gửi tin nhắn bên dưới để khách chuẩn bị tiền trước.
                     </div>
                   </div>
 
@@ -2850,7 +2850,7 @@ export default function Billings() {
               <div>
                 <h3 className="text-lg font-bold text-stone-900 flex items-center gap-2">
                   <CreditCard className="w-5 h-5 text-emerald-700" />
-                  <span>Cài Đặt Nhận Tiền Thanh Toán</span>
+                  <span>Cài đặt tài khoản nhận tiền</span>
                 </h3>
                 <p className="text-xs text-stone-500 mt-0.5">Dùng để sinh mã VietQR và mẫu tin nhắn Zalo</p>
               </div>
@@ -2970,7 +2970,7 @@ export default function Billings() {
               <div>
                 <h3 className="text-lg font-bold text-stone-900 flex items-center gap-2 flex-wrap">
                   <CalendarClock className="w-5 h-5 text-amber-700 shrink-0" />
-                  <span>Chốt Số &amp; Phát Hành Hóa Đơn Hàng Loạt</span>
+                  <span>Chốt số &amp; lập hóa đơn hàng loạt</span>
                   <span className="px-2 py-0.5 rounded-md text-xs font-semibold bg-amber-100 text-amber-900 border border-amber-200 tabular-nums">
                     {currentPeriodCandidates.length} phòng đến kỳ
                   </span>
@@ -3104,7 +3104,7 @@ export default function Billings() {
                                 </div>
                               )}
                               <div className="text-[10px] text-stone-400 mt-0.5">
-                                Điện {formatVND(candidate.electricityRate)} · Nước {formatVND(candidate.waterRate)}
+                                Điện {formatVND(candidate.electricityRate)} | Nước {formatVND(candidate.waterRate)}
                               </div>
                               <div className="mt-2 pt-1.5 border-t border-stone-100 space-y-1">
                                 <input

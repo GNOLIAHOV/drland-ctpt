@@ -51,7 +51,7 @@ const QUICK_PROMPTS = [
   },
   {
     icon: Home,
-    label: 'Điện nước & Cọc',
+    label: 'Điện nước & cọc',
     prompt: 'Bên mình tính giá điện, giá nước và tiền cọc phòng như thế nào vậy ạ?',
   },
 ];
@@ -83,7 +83,7 @@ function buildWelcomeMessage(houses: HouseItem[], settings: PublicSettings): str
     houses.length > 0
       ? `(${formatNaturalAddressList(houses)})`
       : '(tại TP.HCM)';
-  return `Dạ em chào anh/chị! Em là quản lý hệ thống phòng trọ & mặt bằng ${settings.brandName} ${locationText}. Em có thể hỗ trợ anh/chị kiểm tra phòng còn trống, báo giá phòng, tiền điện nước và hẹn giờ qua xem trực tiếp. Anh/chị đang cần tìm ở cơ sở nào và tầm giá bao nhiêu ạ?`;
+  return `Chào anh/chị, em là quản lý nhà trọ ${settings.brandName} ${locationText}. Em hỗ trợ xem phòng đang trống, báo giá điện nước và hẹn giờ qua xem trực tiếp. Anh/chị cần tìm phòng tầm giá bao nhiêu ạ?`;
 }
 
 export default function FloatingChatWidget() {
@@ -185,7 +185,7 @@ export default function FloatingChatWidget() {
       setMessages((prev) => [...prev, aiMsg]);
     } catch (error: unknown) {
       let friendlyMessage =
-        `Dạ hiện tại kênh tư vấn tự động đang nhận nhiều yêu cầu. Anh/Chị có thể tham khảo trực tiếp danh sách phòng trống trên trang web hoặc liên hệ Hotline/Zalo Quản lý: ${settings.hotline} để được hỗ trợ đón tiếp xem phòng ngay nhé ạ!`;
+        `Hiện phản hồi đang hơi chậm. Anh/chị có thể xem trực tiếp các phòng đang trống trên trang web hoặc gọi/nhắn Zalo ${settings.hotline} để được hỗ trợ ngay nhé!`;
 
       if (
         typeof error === 'object' &&
@@ -232,10 +232,10 @@ export default function FloatingChatWidget() {
                 <Home className="w-4 h-4 text-white" />
               </div>
               <div>
-                <h3 className="font-bold text-sm text-white">Quản Lý {settings.brandName}</h3>
+                <h3 className="font-bold text-sm text-white">Quản lý {settings.brandName}</h3>
                 <div className="flex items-center gap-1.5 text-xs text-emerald-200 mt-0.5">
                   <CheckCircle2 className="w-3.5 h-3.5 text-emerald-300 shrink-0" />
-                  <span>Trực tuyến, hỗ trợ xếp lịch xem phòng</span>
+                  <span>Đang trực tuyến, hỗ trợ hẹn xem phòng</span>
                 </div>
               </div>
             </div>
@@ -416,7 +416,7 @@ export default function FloatingChatWidget() {
         ) : (
           <MessageCircle className="w-4 h-4 text-emerald-100 shrink-0" />
         )}
-        <span className="text-sm whitespace-nowrap">{isOpen ? 'Đóng chat' : 'Tư vấn & Hẹn xem'}</span>
+        <span className="text-sm whitespace-nowrap">{isOpen ? 'Đóng chat' : 'Hỏi & hẹn xem'}</span>
       </button>
     </div>
   );
