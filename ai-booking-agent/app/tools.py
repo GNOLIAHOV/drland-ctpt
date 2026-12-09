@@ -311,30 +311,60 @@ def search_properties_tool(
         if soon_res.get("success"):
             rooms.extend(soon_res.get("data", []))
 
+    def _serialize_rooms(items: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+        return [
+            {
+                "id": r.get("id"),
+                "code": r.get("code"),
+                "name": r.get("name"),
+                "houseName": (r.get("house") or {}).get("name"),
+                "type": r.get("type"),
+                "status": r.get("status"),
+                "availableFrom": r.get("availableFrom"),
+                "address": r.get("address"),
+                "area_m2": r.get("area"),
+                "monthlyRent_vnd": r.get("monthlyRent"),
+                "deposit_vnd": r.get("deposit"),
+                "electricityRate_vnd": r.get("electricityRate"),
+                "waterRate_vnd": r.get("waterRate"),
+                "serviceFee_vnd": r.get("serviceFee"),
+                "description": r.get("description"),
+                "images": r.get("images", []),
+            }
+            for r in items
+        ]
+
     if not rooms:
+        if min_rent is not None or max_rent is not None:
+            alt_params = {"type": property_type, "limit": 50}
+            alt_rooms: List[Dict[str, Any]] = []
+            alt_avail = client.search_properties({**alt_params, "status": "AVAILABLE"})
+            if alt_avail.get("success"):
+                alt_rooms.extend(alt_avail.get("data", []))
+            if include_soon_available:
+                alt_soon = client.search_properties(
+                    {**alt_params, "status": "SOON_TO_BE_AVAILABLE"}
+                )
+                if alt_soon.get("success"):
+                    alt_rooms.extend(alt_soon.get("data", []))
+            if alt_rooms:
+                alt_rooms.sort(key=lambda r: float(r.get("monthlyRent") or 0))
+                return json.dumps(
+                    {
+                        "total": 0,
+                        "properties": [],
+                        "note": (
+                            "Không còn căn trống nào đúng tầm giá khách hỏi. "
+                            "Dưới đây là các căn trống thực tế gần nhất trong hệ thống; "
+                            "CHỈ báo đúng mã phòng, cơ sở, diện tích và giá thuê từ danh sách này, tuyệt đối không tự suy đoán."
+                        ),
+                        "alternatives": _serialize_rooms(alt_rooms),
+                    },
+                    ensure_ascii=False,
+                )
         return "Hiện không tìm thấy phòng hoặc mặt bằng nào đang trống/sắp trống phù hợp với tiêu chí."
 
-    summary = [
-        {
-            "id": r.get("id"),
-            "code": r.get("code"),
-            "name": r.get("name"),
-            "houseName": (r.get("house") or {}).get("name"),
-            "type": r.get("type"),
-            "status": r.get("status"),
-            "availableFrom": r.get("availableFrom"),
-            "address": r.get("address"),
-            "area_m2": r.get("area"),
-            "monthlyRent_vnd": r.get("monthlyRent"),
-            "deposit_vnd": r.get("deposit"),
-            "electricityRate_vnd": r.get("electricityRate"),
-            "waterRate_vnd": r.get("waterRate"),
-            "serviceFee_vnd": r.get("serviceFee"),
-            "description": r.get("description"),
-            "images": r.get("images", []),
-        }
-        for r in rooms
-    ]
+    summary = _serialize_rooms(rooms)
     return json.dumps(
         {"total": len(summary), "properties": summary},
         ensure_ascii=False,

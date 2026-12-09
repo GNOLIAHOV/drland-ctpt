@@ -27,6 +27,7 @@ from app.tools import (  # noqa: E402
     current_session_id_var,
     is_placeholder_guest_name,
     merge_hour_into_message,
+    search_properties_tool,
 )
 
 PROPERTY_ID = "3f1c2b9e-8a4d-4c6e-9f7a-1b2c3d4e5f60"
@@ -301,6 +302,45 @@ class TestBookingGuards(unittest.TestCase):
             summary = get_live_rates_summary()
         self.assertIn("Phòng trọ: điện 3.800 đ/kWh, nước 20.000 đ/m³, phí dịch vụ 50.000 đ/tháng, cọc 1 tháng tiền thuê", summary)
         self.assertIn("Mặt bằng kinh doanh: điện 3.800 đ/kWh, nước 20.000 đ/m³, phí dịch vụ 100.000 đ/tháng, cọc 2 tháng tiền thuê", summary)
+
+    def test_search_properties_returns_real_alternatives_when_price_filter_empty(self) -> None:
+        mock_client = MagicMock()
+
+        def fake_search(params: dict) -> dict:
+            if params.get("maxRent") == 4000000:
+                return {"success": True, "data": []}
+            if params.get("status") == "AVAILABLE":
+                return {
+                    "success": True,
+                    "data": [
+                        {
+                            "id": PROPERTY_ID,
+                            "code": "P301-B9",
+                            "name": "Phòng Ban Công Lầu 3",
+                            "house": {"name": "Tòa Nhà 14B9 Ngô Tất Tố"},
+                            "type": "ROOM",
+                            "status": "AVAILABLE",
+                            "address": "14B9 Ngô Tất Tố",
+                            "area": 30,
+                            "monthlyRent": 4900000,
+                            "deposit": 4900000,
+                            "electricityRate": 3800,
+                            "waterRate": 20000,
+                            "serviceFee": 50000,
+                        }
+                    ],
+                }
+            return {"success": True, "data": []}
+
+        mock_client.search_properties.side_effect = fake_search
+        with patch("app.tools.client", mock_client):
+            raw = search_properties_tool.invoke({"property_type": "ROOM", "max_rent": 4000000})
+        parsed = json.loads(raw)
+        self.assertEqual(parsed["total"], 0)
+        self.assertEqual(len(parsed["alternatives"]), 1)
+        self.assertEqual(parsed["alternatives"][0]["code"], "P301-B9")
+        self.assertEqual(parsed["alternatives"][0]["area_m2"], 30)
+        self.assertEqual(parsed["alternatives"][0]["houseName"], "Tòa Nhà 14B9 Ngô Tất Tố")
 
 
 if __name__ == "__main__":

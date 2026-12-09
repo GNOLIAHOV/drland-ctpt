@@ -246,7 +246,7 @@ export default function FloatingChatWidget() {
                 <h3 className="font-bold text-sm text-white truncate">Quản lý {settings.brandName}</h3>
                 <div className="flex items-center gap-1.5 text-xs text-emerald-200 mt-0.5">
                   <CheckCircle2 className="w-3.5 h-3.5 text-emerald-300 shrink-0" />
-                  <span className="truncate">Trực tuyến, hẹn xem phòng</span>
+                  <span className="truncate">Đang trực tuyến</span>
                 </div>
               </div>
             </div>
